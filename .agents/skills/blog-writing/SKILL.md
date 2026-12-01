@@ -59,6 +59,7 @@ description: Writing rules that strip AI-flavored prose from this blog. Use when
 3. 找夸奖：有没有在夸工具或夸自己？删。
 4. 找复述：有没有句子在重复上一段？删。
 5. 找模板：小标题是否同一句式？改掉一半。
+6. 中文稿润色阶段加载 `humanizer-zh` skill 走一遍（31 条模式 + 保留事实的约束），它管通用改写，本 skill 管本站结构。
 
 ## 正反例
 
