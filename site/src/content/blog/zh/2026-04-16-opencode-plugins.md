@@ -20,17 +20,19 @@ tags: ["OpenCode", "AI 编程", "效率工具"]
 - [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp)
 - [context-mode](https://github.com/mksglu/context-mode)
 - [Dynamic Context Pruning](https://github.com/Opencode-DCP/opencode-dynamic-context-pruning)
+- [opencode-mem](https://github.com/tickernelz/opencode-mem)：基于本地向量数据库的跨会话持久记忆
 - [agent-skills](https://github.com/addyosmani/agent-skills)：面向 AI 编码代理的工程技能集
 - [ponytail](https://github.com/DietrichGebert/ponytail)：让代理按“最懒资深工程师”的方式做最小改动
 
-## 六层职责分工
+## 七层职责分工
 
 1. **Superpowers：流程层。** 用于把需求澄清、排查、测试和完成前验证变成明确步骤，避免直接跳到实现；[agent-skills](https://github.com/addyosmani/agent-skills) 和 [ponytail](https://github.com/DietrichGebert/ponytail) 属于同一层，可按任务叠加使用。
 2. **CodeGraph：符号与调用路径层。** 为仓库建立本地代码图后，可以直接围绕符号、文件或问题探索关联代码。
 3. **codebase-memory-mcp：知识图谱层。** 通过 MCP 工具 `index_repository` 建立索引，再用 `search_graph` 找到函数、类、路由等结构化对象，并用 `trace_path` 追踪调用或数据路径。
 4. **context-mode：上下文处理层。** `ctx_execute`（配合 `file` 参数）让分析在沙箱中完成；`ctx_batch` 适合批量收集命令结果；`ctx_index` 用于预先索引文档或大文件，`ctx_search` 用于从已索引内容中检索需要的片段。
 5. **DCP：上下文修剪层。** 它负责在会话中清理不再需要的工具输出，让当前任务保留更相关的上下文。
-6. **内置通知：可选通知层。** V2 自带系统通知和提示音，仅在需要离开终端等待任务完成时在 `cli.json` 中开启。
+6. **opencode-mem：记忆层。** 用本地向量数据库保存跨会话的项目记忆：会话空闲时自动提炼技术上下文，后续会话自动注入相关记忆，也可以直接调用 `memory` 工具存取。
+7. **内置通知：可选通知层。** OpenCode 自带系统通知和提示音，仅在需要离开终端等待任务完成时在 `cli.json` 中开启。
 
 ## 安装与初始化
 
@@ -55,6 +57,14 @@ Dynamic Context Pruning 可按其官方命令全局安装：
 opencode plugin add @tarquinen/opencode-dcp@latest
 ```
 
+opencode-mem 直接加入配置的 `plugins` 列表即可，首次启动会在 `~/.config/opencode/opencode-mem.jsonc` 生成注释完整的模板：
+
+```json
+{ "plugins": ["opencode-mem@latest"] }
+```
+
+它的记忆保存在本地（默认 `~/.opencode-mem/data`），可在 `http://127.0.0.1:4747` 的 Web UI 中浏览和编辑。
+
 ## 每天如何使用
 
 从任务而不是工具开始：先让 Superpowers 帮你确定是排查、实现还是审查；需要理解现有逻辑时，优先用 CodeGraph 或知识图谱定位符号和路径，而不是反复全文搜索。
@@ -65,7 +75,7 @@ opencode plugin add @tarquinen/opencode-dcp@latest
 
 ## 可选：桌面通知
 
-系统通知在 V2 中已经内置，不需要再安装 `notificator` 插件。把下面的配置写入 `~/.config/opencode/cli.json`，终端失去焦点时会收到系统通知和提示音：
+系统通知已经内置，不需要额外安装插件。把下面的配置写入 `~/.config/opencode/cli.json`，终端失去焦点时会收到系统通知和提示音：
 
 ```json
 {
@@ -81,6 +91,33 @@ opencode plugin add @tarquinen/opencode-dcp@latest
 
 需要为某个事件换提示音时，用 `attention.sounds` 覆盖 `default`、`question`、`permission`、`error`、`done` 或 `subagent_done`。这段配置完全可选，不使用桌面通知时无需添加。
 
+## 实战记录：让 opencode-mem 真正生效
+
+装好插件后最容易卡住的一步不是配置本身，而是进程。桌面 App 重启了，插件却仍跑在旧的后台服务进程里，配置不会重载。正确做法是先 `opencode reload`；需要彻底重启后台服务时用 `opencode service restart`。
+
+配置里两处值得注意：
+
+- `opencodeModel: "inherit"` 可能报 `no session model was recorded for this prompt`，改成显式模型即可，例如 `opencode-go/deepseek-v4.1-flash`。
+- 日志出现 `opencode providers connected: {"configured":"magpie"}` 说明 provider 已就绪，不再报 `provider not ready`。
+
+当前配置（`~/.config/opencode/opencode-mem.jsonc`）：
+
+```json
+{
+  "opencodeProvider": "magpie",
+  "opencodeModel": "opencode-go/deepseek-v4.1-flash"
+}
+```
+
+验证是否真的写库：起一个测试会话，等它空闲后看日志。出现 `Auto-capture memory persisted: {... "action":"add"}` 就说明自动提炼成功。
+
+几种正常现象：
+
+- 太短的对话会被判为 `Auto-capture skipped`，表示没有值得记录的内容，不是故障。
+- 用户画像约每 10 条 prompt 更新一次，日志形如 `user-profile-learning: check {"count":5,"threshold":10}`。
+
+自动提炼会额外调用一次模型（本地端点成本低，但仍占资源）。先跑几天，看 `~/.opencode-mem/` 的 Stats 页再决定是否调整 `autoCaptureEnabled` 的频率。
+
 ## 结论
 
-这不是一个靠单一插件解决所有问题的配置。流程、代码理解和上下文管理分别交给合适的工具：Superpowers 提供工作步骤，CodeGraph 与 codebase-memory-mcp 提供仓库级定位能力，context-mode 处理和检索大输出，DCP 维护会话上下文；系统通知则按需开启即可。
+这不是一个靠单一插件解决所有问题的配置。流程、代码理解、上下文和记忆分别交给合适的工具：Superpowers 提供工作步骤，CodeGraph 与 codebase-memory-mcp 提供仓库级定位能力，context-mode 处理和检索大输出，DCP 维护会话上下文，opencode-mem 把项目记忆延续到下一次会话；系统通知则按需开启即可。
