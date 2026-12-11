@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { withBase } from '../consts';
 import { DEFAULT_LANG, i18n } from '../i18n';
+import { tagSlug } from '../utils/tagSlug';
 
 const meta = i18n[DEFAULT_LANG].tags;
 
@@ -81,7 +82,7 @@ const tags = Array.from(tagCount.entries())
 			<ul class="tags-list animate-stagger-children">
 				{tags.map(({ name, count }) => (
 					<li>
-						<a href={withBase('/tags/' + encodeURIComponent(name))} class="transition-colors duration-200">
+						<a href={withBase('/tags/' + encodeURIComponent(tagSlug(name)))} class="transition-colors duration-200">
 							{name}<span class="tag-count">({count})</span>
 						</a>
 					</li>

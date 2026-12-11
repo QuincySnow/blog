@@ -17,6 +17,7 @@ type Props = CollectionEntry<'blog'>['data'] & {
 const { title, description, pubDate, updatedDate, heroImage, tags, dataI18nTitle, lang: postLang, pagefindIgnore } = Astro.props;
 const htmlLang = postLang === 'zh' ? 'zh-cn' : (postLang === 'en' ? 'en' : 'zh-cn');
 import { withBase } from '../consts';
+import { tagSlug } from '../utils/tagSlug';
 
 ---
 
@@ -494,7 +495,7 @@ import { withBase } from '../consts';
 								{tags && tags.length > 0 && (
 									<div class="tags" data-pagefind-ignore>
 										{tags.map((t) => (
-											<a href={withBase('/tags/' + encodeURIComponent(t))} class="tag tag-link">{t}</a>
+											<a href={withBase('/tags/' + encodeURIComponent(tagSlug(t)))} class="tag tag-link">{t}</a>
 										))}
 									</div>
 								)}

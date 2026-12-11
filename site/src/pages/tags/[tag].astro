@@ -7,6 +7,7 @@ import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import { withBase } from '../../consts';
 import { DEFAULT_LANG, i18n } from '../../i18n';
+import { tagSlug } from '../../utils/tagSlug';
 
 export async function getStaticPaths() {
 	const allPosts = await getCollection('blog');
@@ -15,13 +16,18 @@ export async function getStaticPaths() {
 		if (post.data.draft) continue;
 		for (const t of post.data.tags ?? []) tagSet.add(t);
 	}
-	return Array.from(tagSet).map((tag) => ({ params: { tag } }));
+	return Array.from(tagSet).map((tag) => ({
+		params: { tag: tagSlug(tag) },
+		props: { tag },
+	}));
 }
 
-const { tag } = Astro.params;
-if (!tag) return Astro.redirect(withBase('/tags/'));
+const { tag: tagParam } = Astro.params;
+if (!tagParam) return Astro.redirect(withBase('/tags/'));
 
 const allPosts = await getCollection('blog');
+const tag = Astro.props.tag as string;
+
 const posts = allPosts
 	.filter((p) => !p.data.draft && (p.data.tags ?? []).includes(tag))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
