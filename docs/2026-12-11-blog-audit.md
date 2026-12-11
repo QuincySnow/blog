@@ -20,6 +20,8 @@
 
 其余为 polish，见第 4 节。
 
+> 修复状态（2026-12-11）：上面 3 项必修已修完，记录见第 7 节。结构性和排版问题仍未动。
+
 ## 1. 可访问性
 
 ### A1 搜索弹窗不锁焦点，也不归还焦点（严重）
@@ -191,3 +193,52 @@ bun run test:e2e
 - 焦点行为用键盘纯手工走一遍：Tab 到搜索 → 打开 → Tab 循环 → Escape → 确认焦点回到触发按钮
 - 对比度改完用同一套计算脚本复测（本次数据：深色标签 2.59、浅色标签 6.86）
 - metadata 用 `curl` 抓 head 或浏览器 DevTools 复查，不要只看本地 `localhost`（canonical/OG 依赖 `site` 配置）
+
+## 7. 修复记录（2026-12-11）
+
+### 已修：搜索弹窗焦点（A1）
+
+- `Header.astro`：新增关闭按钮（44×44），触发按钮补 `aria-controls="search-overlay"`，弹窗 `aria-label` 与关闭按钮文案跟随中英文
+- Tab/Shift+Tab 在输入框、提交按钮、关闭按钮之间循环，不再逃逸到正文
+- Escape、遮罩点击、关闭按钮都会把焦点还给打开前的元素
+
+实测（本地 `astro preview`）：
+
+- Tab 顺序 `input → submit → close → input`，6 次全部 `inDialog: true`
+- Escape 后 `aria-hidden="true"`，焦点回到 `#search-trigger`
+- 中文页 `aria-label="搜索"`，关闭按钮 `aria-label="关闭搜索"`
+
+### 已修：深色主题对比度（A2）
+
+- `global.css` 深色主题单独定义 `--accent: #8b9bff`、`--accent-dark: #a9b6ff`
+- 新增 `--on-accent`：浅色 `#fff`、深色 `#11131a`，用于实心 accent 按钮文字（搜索提交、代码复制成功）
+- `BaseHead` 首屏 critical CSS 同步这组变量，避免刷新时闪一下低对比链接
+
+实测：`#8b9bff` 在 `#16181d` 上 **6.96:1**（原来 2.59:1）；浅色仍是 6.86:1。
+
+### 已修：文章 metadata（B1/B4/B5）
+
+- `BaseHead` 新增 `type`、`lang`、`publishedTime`、`modifiedTime`，`og:type` 按页面传入，文章为 `article`
+- `og:locale` 按文章语言输出 `zh_CN` / `en_US`
+- 标题统一为「页面 - QuincySnow」：文章、关于、标签详情都带后缀，首页保留站点名
+- Twitter 标签从 `property` 改为 `name`；删除冗余的 `meta name="title"` 与不存在的 `twitter:url`
+- 文章输出 `article:published_time`，只有在 `modDatetime` 与 `pubDatetime` 不同时才输出 `article:modified_time`
+- 分享图由本地脚本 `bun run og` 生成：sharp 把标题渲染成 1200×630 PNG，输出到 `site/public/og/<lang>/<slug>.png`，共 80 张并随仓库提交；文章分享图不再共用占位图
+- 脚本依赖系统 CJK 字体（Windows 用 Microsoft YaHei），所以放在本地跑；CI 只构建静态文件，不安装字体
+
+实测 head：
+
+```text
+<title>鸣潮 2K 顿卡怎么调：只在游戏设置里改这 5 项 - QuincySnow</title>
+og:type       = article
+og:locale     = zh_CN
+og:image      = https://quincysnow.github.io/blog/og/zh/2026-12-11-wuthering-waves-stutter-1percent-low.png
+article:published_time = 2026-12-11T00:00:00.000Z
+```
+
+### 仍未做
+
+- JSON-LD（WebSite / BlogPosting）
+- 中英 `hreflang` 互链（需要先加翻译配对字段）
+- 首页/标签/关于的 OG 图仍是占位图
+- 标题层级、skip link、正文行宽、移动端 Header 与表格（第 3 节的结构和排版项）

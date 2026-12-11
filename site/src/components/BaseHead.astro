@@ -9,7 +9,11 @@ import { SITE_TITLE, withBase } from '../consts';
 interface Props {
 	title: string;
 	description: string;
-	image?: ImageMetadata;
+	image?: ImageMetadata | string;
+	type?: 'website' | 'article';
+	lang?: 'zh' | 'en';
+	publishedTime?: Date;
+	modifiedTime?: Date;
 	/** 首屏 LCP 图片 URL（如博客列表首图），用于 preload 提前请求 */
 	preloadImage?: string;
 }
@@ -18,9 +22,26 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const fontRegular = withBase('/fonts/atkinson-regular.woff');
 const fontBold = withBase('/fonts/atkinson-bold.woff');
 
-const { title, description, image = FallbackImage, preloadImage } = Astro.props;
+const {
+	title,
+	description,
+	image = FallbackImage,
+	type = 'website',
+	lang = 'zh',
+	publishedTime,
+	modifiedTime,
+	preloadImage,
+} = Astro.props;
 
-const criticalCSS = `:root{--font-src-regular:url("${fontRegular}");--font-src-bold:url("${fontBold}");}:root{--bg:255, 255, 255;--text:34, 41, 57;--text-heading:15, 18, 25;--border:229, 233, 240}[data-theme="dark"]{--bg:22, 24, 29;--text:200, 204, 214;--text-heading:230, 232, 238;--border:55, 60, 72}body{display:flex;flex-direction:column;min-height:100vh;font-family:"Atkinson",sans-serif;margin:0;padding:0;background-color:rgb(var(--bg));color:rgb(var(--text))}main{flex:1 0 auto;width:720px;max-width:calc(100% - 3rem);margin:0 auto;padding:2rem 1.5rem 1.5rem}`;
+/** 页面标题统一为「页面 - 站点名」，首页只保留站点名 */
+const pageTitle = title.includes(SITE_TITLE) ? title : `${title} - ${SITE_TITLE}`;
+const imageSrc = typeof image === 'string' ? image : image.src;
+const imageURL = new URL(imageSrc, Astro.url);
+const ogLocale = lang === 'en' ? 'en_US' : 'zh_CN';
+const showModified =
+	type === 'article' && modifiedTime && (!publishedTime || modifiedTime.getTime() !== publishedTime.getTime());
+
+const criticalCSS = `:root{--font-src-regular:url("${fontRegular}");--font-src-bold:url("${fontBold}");}:root{--accent:#2337ff;--on-accent:#fff;--bg:255, 255, 255;--text:34, 41, 57;--text-heading:15, 18, 25;--border:229, 233, 240}[data-theme="dark"]{--accent:#8b9bff;--on-accent:#11131a;--bg:22, 24, 29;--text:200, 204, 214;--text-heading:230, 232, 238;--border:55, 60, 72}body{display:flex;flex-direction:column;min-height:100vh;font-family:"Atkinson",sans-serif;margin:0;padding:0;background-color:rgb(var(--bg));color:rgb(var(--text))}main{flex:1 0 auto;width:720px;max-width:calc(100% - 3rem);margin:0 auto;padding:2rem 1.5rem 1.5rem}`;
 ---
 
 <!-- Global Metadata -->
@@ -57,20 +78,25 @@ const criticalCSS = `:root{--font-src-regular:url("${fontRegular}");--font-src-b
 <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 
 <!-- Primary Meta Tags -->
-<title>{title}</title>
-<meta name="title" content={title} />
+<title>{pageTitle}</title>
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
+<meta property="og:type" content={type} />
 <meta property="og:url" content={Astro.url} />
-<meta property="og:title" content={title} />
+<meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image.src, Astro.url)} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:locale" content={ogLocale} />
+{type === 'article' && publishedTime && (
+	<meta property="article:published_time" content={publishedTime.toISOString()} />
+)}
+{showModified && (
+	<meta property="article:modified_time" content={modifiedTime.toISOString()} />
+)}
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image.src, Astro.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />

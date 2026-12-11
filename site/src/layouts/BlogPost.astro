@@ -12,9 +12,11 @@ import 'rehype-callouts/theme/github';
 type Props = CollectionEntry<'blog'>['data'] & {
 	dataI18nTitle?: string;
 	pagefindIgnore?: boolean;
+	ogImage?: string;
+	pageType?: 'website' | 'article';
 };
 
-const { title, description, pubDate, updatedDate, heroImage, tags, dataI18nTitle, lang: postLang, pagefindIgnore } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags, dataI18nTitle, lang: postLang, pagefindIgnore, ogImage, pageType = 'article' } = Astro.props;
 const htmlLang = postLang === 'zh' ? 'zh-cn' : (postLang === 'en' ? 'en' : 'zh-cn');
 import { withBase } from '../consts';
 import { tagSlug } from '../utils/tagSlug';
@@ -23,7 +25,15 @@ import { tagSlug } from '../utils/tagSlug';
 
 <html lang={htmlLang} data-pagefind-ignore={pagefindIgnore ? 'all' : undefined}>
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead
+			title={title}
+			description={description}
+			image={ogImage}
+			type={pageType}
+			lang={postLang ?? 'zh'}
+			publishedTime={pubDate}
+			modifiedTime={updatedDate}
+		/>
 		<style is:global>
 			main {
 				flex: 1 0 auto;
@@ -440,7 +450,7 @@ import { tagSlug } from '../utils/tagSlug';
 			}
 			.prose .code-copy-btn.copied {
 				background: var(--accent);
-				color: #fff;
+				color: var(--on-accent);
 				border-color: var(--accent);
 				animation: copy-pulse 0.35s ease;
 			}

@@ -37,6 +37,21 @@ description: Conventions and structure for this Astro 7 blog (QuincySnow). Use w
 - `compressHTML: true` 是刻意保留的 v6 行为（v7 默认 `'jsx'` 会吞掉行内元素之间的空格）。
 - 升级 Astro 大版本前先看 https://docs.astro.build/en/guides/upgrade-to/ 的对应迁移指南；v7 的 Rust 编译器对未闭合标签零容忍。
 
+## Metadata 与分享图
+
+- **标题统一在 `BaseHead.astro` 里加后缀**：`页面标题 - QuincySnow`。传入的标题已包含 `QuincySnow` 时不再重复；首页传 `SITE_TITLE`，保持纯站名。新增页面不要把后缀写进 `title` 参数。
+- 文章页由 `BlogPost.astro` 传 `type="article"`、`lang`、`pubDate`、`updatedDate`：`og:type`、`og:locale`、`article:published_time` 自动输出，`article:modified_time` 只在两个日期不同时才出现。关于页传 `pageType="website"`。
+- **分享图由本地脚本生成**：`bun run og`（`site/scripts/generate-og.mjs`）用 sharp 把标题渲染成 1200×630 PNG，写到 `site/public/og/<lang>/<slug>.png`，URL 为 `/blog/og/<post.id>.png`。新增文章或改标题后要重新跑并提交图片。
+- 脚本依赖系统 CJK 字体（Windows 用 Microsoft YaHei），所以不进 CI；CI 只构建静态产物。
+- `BaseHead` 的 `image` 接受 `ImageMetadata` 或字符串路径，字符串会被解析成绝对 URL。
+- Twitter 卡使用 `name="twitter:*"`，不要写 `property`。
+
+## 搜索弹窗
+
+- 弹窗标记在 `Header.astro`：`role="dialog" aria-modal="true"`，含输入框、提交按钮、关闭按钮。
+- 焦点循环和关闭后归还焦点由内联脚本处理（`trapSearchFocus` / `closeSearchOverlay`），改动时保留这两条行为。
+- 文案在 `i18n.ts` 的 `search` 下：`label`、`placeholder`、`close`、`noResults`、`moreResults`；`aria-label` 跟随语言切换。
+
 ## 内部链接：必须用 withBase
 
 - **`site/src/consts.ts`** 提供：
@@ -158,6 +173,7 @@ bun run test:e2e   # playwright，19 个用例
 - [ ] 新文章：中文稿加 `lang: zh`；英文稿用 `-en.md` 且加 `lang: en`；正文内跨语言引用用绝对路径
 - [ ] 文章内部链接使用带 base 的绝对路径（如 `/blog/posts/zh/2026-04-19-fan-control-ddu-guide`）
 - [ ] 标签链接用 `tagSlug()` 生成，不直接把标签名塞进 URL（`%`、空格会炸静态路由）
+- [ ] 新页面标题不手写 ` - QuincySnow`，交给 BaseHead 统一加；改文章标题后跑 `bun run og` 并提交图片
 - [ ] 代码块语言是 Shiki 支持的名字（`ini`、`bash`、`python`…，不要写 `conf`）
 - [ ] 关于页新增项目：在 `projects` 与 i18n `about` 中补全，避免在模板中使用 `Record<string, string>` 类型断言
 - [ ] 构建通过：`cd site && bun run build`（必须用 Bun，不要用 npm run build）
