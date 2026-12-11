@@ -28,7 +28,7 @@ test('主题切换与语言切换按钮存在', async ({ page }) => {
 });
 
 test('文章列表页可访问', async ({ page }) => {
-	await page.goto('/blog/blog');
-	await expect(page).toHaveURL(/\/blog\/blog\/?$/);
+	await page.goto('/blog/posts');
+	await expect(page).toHaveURL(/\/blog\/posts\/?$/);
 	await expect(page).toHaveTitle(/QuincySnow|文章/);
 });

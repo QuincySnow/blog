@@ -34,3 +34,6 @@ blob-report/
 
 # Vitest 覆盖率（若后续启用 coverage）
 coverage/
+
+# 本地临时目录（Playwright / bun 运行时）
+.tmp/

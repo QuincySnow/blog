@@ -333,7 +333,7 @@ Add both resume parameters to `GRUB_CMDLINE_LINUX_DEFAULT` in `/etc/default/grub
 sudo nano /etc/default/grub
 ```
 
-```conf
+```ini
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash resume=UUID=7c9cf0b1-8fd6-4ea6-af62-a088b64c85f7 resume_offset=42401792"
 ```
 
