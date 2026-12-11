@@ -50,6 +50,7 @@ description: Writing rules that strip AI-flavored prose from this blog. Use when
 - 动词优先，删可删的形容词；可量化的保留（「约 900 KB」），不可验证的删。
 - 命令块必须能直接复制；占位符只用于确实随环境变的项，并说明是什么。
 - 包名、命令、路径、日志保持原样，不加修饰。
+- 代码块语言写 Shiki 认识的名字（`bash`、`ini`、`python`、`text`…）；写错会静默退化成纯文本。
 - 不解释读者已经知道的东西（什么是路由器、什么是包管理器）。
 
 ## 5. 自检
