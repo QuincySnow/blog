@@ -1,4 +1,5 @@
 {
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "chrome-devtools-mcp": "^0.20.0"
   }

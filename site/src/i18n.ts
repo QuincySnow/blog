@@ -73,7 +73,7 @@ export const i18n = {
 			copied: 'Copied!',
 		},
 		footer: {
-			copyright: 'All rights reserved.',
+			copyright: 'License:',
 		},
 		site: {
 			title: 'QuincySnow',
@@ -152,7 +152,7 @@ export const i18n = {
 			copied: '已复制!',
 		},
 		footer: {
-			copyright: '版权所有。',
+			copyright: '许可协议：',
 		},
 		site: {
 			title: 'QuincySnow',
