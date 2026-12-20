@@ -1,6 +1,6 @@
 ---
-title: "Cut AI coding tokens with ponytail and caveman"
-description: "Two install-and-forget tools: ponytail makes the agent write less code, caveman makes it say less and read less. Install commands and limits included"
+title: "ponytail is worth installing, caveman depends on your provider"
+description: "ponytail only changes the prompt and is a safe recommendation. caveman's real savings depend on its proxy layer; if your provider is not routed, you only get rules and tool-output rewriting"
 pubDatetime: 2026-12-20T00:00:00Z
 modDatetime: 2026-12-20T00:00:00Z
 draft: false
@@ -12,9 +12,11 @@ tags:
 lang: en
 ---
 
-Most of an AI coding bill comes from the agent writing too much, saying too much, and reading too much. ponytail and caveman handle the first two and the third, and both work once installed.
+Among tools that cut AI coding tokens, ponytail is the surest bet: one prompt, less unnecessary code, and the worst case is no savings.
 
-Both sets of savings numbers come from the projects' own benchmarks, not independent reviews. Treat them as indicative.
+caveman points in the right direction, but its savings come in two halves: rules and hooks work once installed, while the big savings live in the provider proxy layer. If the proxy does not see your requests, how much it saves is unclear.
+
+Both sets of numbers come from the projects' own benchmarks, not independent reviews.
 
 ---
 
@@ -72,14 +74,7 @@ General install (Node.js 22.13+):
 npx @caveman-ai/cli@latest
 ```
 
-It scans local agents and logins, shows what it will change, and waits for confirmation. After that plain `claude`, `codex`, `opencode` run in caveman mode.
-
-Claude Code plugin only:
-
-```text
-/plugin marketplace add JuliusBrussee/caveman
-/plugin install caveman@caveman
-```
+It scans local agents and logins, shows what it will change, and waits for confirmation.
 
 OpenCode only:
 
@@ -95,7 +90,14 @@ Pi only:
 caveman enable pi
 ```
 
-Generates `~/.pi/agent/extensions/caveman-native.js`. To route OpenCode requests through caveman as well, run `caveman enable opencode`; it only routes the `openai`, `anthropic`, and `opencode-go` providers.
+Generates `~/.pi/agent/extensions/caveman-native.js`.
+
+Claude Code plugin only:
+
+```text
+/plugin marketplace add JuliusBrussee/caveman
+/plugin install caveman@caveman
+```
 
 Useful commands:
 
@@ -106,22 +108,28 @@ caveman stats         # how much was saved
 caveman doctor        # what is misconfigured
 ```
 
-Its "read less" benchmark reports 42.9% cheaper sessions across 32 tasks, 32/32 passed. The short-answer voice alone moves cost the least; most savings come from compressing input and avoiding repeated reads.
+### The catch: no proxy when your provider is not on the list
+
+In OpenCode, `caveman enable opencode` only routes the `openai`, `anthropic`, and `opencode-go` providers. With anything else, such as a local gateway like `magpie`, requests go straight upstream, with no proxy compression and no counting; `caveman status` prints a warning.
+
+Rules injection and tool-output rewriting from the plugin still run, but the "read less" benchmark's 42.9% cheaper sessions depends on the proxy layer. A provider outside the list does not get that.
+
+Use `caveman doctor opencode` to see which hooks are actually active.
 
 ---
 
 ## Which to pick
 
-Install both. ponytail controls how much code gets written; caveman controls how much context the model reads and how much it says. They work at different layers.
+Install ponytail first. It does not touch your provider, works on any supported agent, and the worst case is no savings.
 
-If you only install one: pick ponytail when bloated, hard-to-maintain code is the problem; pick caveman when long sessions burn tokens fast and command output is noisy.
+For caveman, run `caveman doctor opencode` (or the equivalent for your agent) and check that your provider is routed before installing. If it is not, treat caveman as a rules plus tool-output compression plugin, not as the README's savings figure.
 
-Both modify agent config and read local logins. Install only from the official repos and npm package above. Do not trust same-name copies elsewhere.
+Both modify agent config and read local logins. Install only from the official repos and npm package above.
 
 ---
 
 ## Limits
 
-- Model choice and task difficulty affect the bill more than either tool. Do not expect half off.
+- Model choice and task difficulty affect the bill more than either tool.
 - No public benchmark for running both together.
-- Some caveman features (Auto, cache warming) depend on its account or provider features, and the README marks several items as "not yet measured".
+- Several caveman items (Auto, token waste fixes, prompt cache warming) are marked not measured in its README, and routing custom providers like magpie is untested.

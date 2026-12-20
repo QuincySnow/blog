@@ -1,6 +1,6 @@
 ---
-title: "用 ponytail 和 caveman 省 AI 编程 token"
-description: "装了不后悔的两个工具：ponytail 让 Agent 少写代码，caveman 让 Agent 少说少读。附安装命令和各自的边界"
+title: "ponytail 值得装，caveman 看 provider"
+description: "ponytail 只改提示词，稳定推荐；caveman 收益依赖代理层，provider 不走它的路由就只剩规则和工具输出改写"
 pubDatetime: 2026-12-20T00:00:00Z
 modDatetime: 2026-12-20T00:00:00Z
 draft: false
@@ -12,9 +12,11 @@ tags:
 lang: zh
 ---
 
-AI 编程账单里，大头不是模型单价，是 Agent 写太多、说太多、读太多。ponytail 和 caveman 分别处理前两件和第三件，都是装完就不用管的类型。
+省 AI 编程 token 的工具里，ponytail 是最确定的一个：一个提示词，装上就少写废话代码，最差情况也只是没省到。
 
-两个工具的收益数字都来自各自仓库的自测，不是独立评测，只当参考。
+caveman 方向对，但收益分两半：规则和 hooks 装完就生效，省钱的大头在 provider 代理层。代理接不上，能省多少不好说。
+
+两个工具的收益数字都来自各自仓库的自测，不是独立评测。
 
 ---
 
@@ -62,7 +64,7 @@ OpenCode 1 没有 `plugin add`，在 `opencode.json` 加 `"plugin": ["@dietrichg
 
 仓库：[JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman)，Apache-2.0。
 
-最早是让模型用"穴居人语"简短回答的 skill，5.x 已经扩成六个部分：短回答、压缩喂给模型的日志/diff/JSON/测试输出、按问题自动选模型和推理档位、复用脚本、查 token 去向、压缩网页。
+最早是让模型用"穴居人语"简短回答的 skill，5.x 扩成六个部分：短回答、压缩喂给模型的日志/diff/JSON/测试输出、按问题自动选模型和推理档位、复用脚本、查 token 去向、压缩网页。
 
 默认全开，每项能单独关，比如 `caveman off browse`。
 
@@ -72,14 +74,7 @@ OpenCode 1 没有 `plugin add`，在 `opencode.json` 加 `"plugin": ["@dietrichg
 npx @caveman-ai/cli@latest
 ```
 
-它会扫描本机 Agent 和登录态，列出来让你确认后再改。之后直接 `claude`、`codex`、`opencode` 都是 caveman 状态。
-
-只想要 Claude Code 插件：
-
-```text
-/plugin marketplace add JuliusBrussee/caveman
-/plugin install caveman@caveman
-```
+它会扫描本机 Agent 和登录态，列出来让你确认后再改。
 
 只装 OpenCode：
 
@@ -95,7 +90,14 @@ npx -y github:JuliusBrussee/caveman -- --only opencode
 caveman enable pi
 ```
 
-生成 `~/.pi/agent/extensions/caveman-native.js`。要让 OpenCode 的请求走 caveman 路由，再执行 `caveman enable opencode`；它只接管 `openai`、`anthropic`、`opencode-go` 三类 provider。
+生成 `~/.pi/agent/extensions/caveman-native.js`。
+
+只想要 Claude Code 插件：
+
+```text
+/plugin marketplace add JuliusBrussee/caveman
+/plugin install caveman@caveman
+```
 
 常用检查命令：
 
@@ -106,22 +108,28 @@ caveman stats         # 省了多少
 caveman doctor        # 哪里配坏了
 ```
 
-仓库自测里，"少读"那项在 32 个任务上把会话成本降了 42.9%，32/32 通过；短回答本身对成本影响最小，主要收益来自压缩输入和减少重复读取。
+### 关键限制：provider 不在名单里就没代理
+
+OpenCode 里执行 `caveman enable opencode` 只会接管 `openai`、`anthropic`、`opencode-go` 三类 provider。当前用的是别的（比如本地网关 `magpie`）时，请求直接发上游，不经过代理压缩，也不计数；`caveman status` 会给出 warning。
+
+插件里的规则注入和工具输出改写还在跑，但 README 里"少读"那项 42.9% 的会话成本下降依赖代理层，provider 不在名单里就拿到。
+
+状态和卸载用 `caveman doctor opencode` 能看出哪些 hook 真在运行。
 
 ---
 
 ## 怎么选
 
-两个都装。ponytail 管写多少代码，caveman 管模型读多少上下文、说多少话，作用层不冲突。
+先装 ponytail。不用改 provider，任何支持的 Agent 都能用，最差只是没效果。
 
-如果只装一个：你在意代码被写臃肿、难维护，装 ponytail；你在意长会话里 token 烧得快、命令输出太长，装 caveman。
+caveman 先跑 `caveman doctor opencode`（或对应 Agent），确认当前 provider 在接管列表里再装；不在的话只把它当规则加工具输出压缩插件，别按 README 的降幅预期账单。
 
-两个都要改 Agent 配置、读本机登录信息，只从上面的官方仓库和 npm 包安装。其它仓库的同名副本别装。
+两个都要改 Agent 配置、读本机登录信息，只从上面的官方仓库和 npm 包安装。
 
 ---
 
 ## 边界
 
-- 模型质量、任务难度对账单的影响比这两个工具大，别指望装完省一半。
+- 模型质量、任务难度对账单的影响比这两个工具大。
 - 两个同时装的叠加效果没有公开实测。
-- caveman 的部分功能（Auto、cache 保温）依赖它的账号或 provider 特性，README 里标了部分项目"未测量"。
+- caveman README 里 Auto、token 去向修复、prompt cache 保温等多项标着未测量；magpie 这类自定义 provider 走代理没有验证过。
