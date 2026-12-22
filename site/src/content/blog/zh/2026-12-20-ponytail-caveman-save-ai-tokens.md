@@ -1,8 +1,8 @@
 ---
-title: "ponytail 值得装，caveman 看 provider"
-description: "ponytail 只改提示词，稳定推荐；caveman 收益依赖代理层，provider 不走它的路由就只剩规则和工具输出改写"
+title: "ponytail 值得装，caveman 别装"
+description: "ponytail 只改提示词，最差没省到。caveman 的 65% 省 token 来自聊天式回答，JetBrains 独立 A/B 在真实编码任务上只测到 8.5% 输出 token 降幅，提示词开销还会让短会话倒亏"
 pubDatetime: 2026-12-20T00:00:00Z
-modDatetime: 2026-12-20T00:00:00Z
+modDatetime: 2026-12-22T00:00:00Z
 draft: false
 tags:
   - AI
@@ -12,11 +12,9 @@ tags:
 lang: zh
 ---
 
-省 AI 编程 token 的工具里，ponytail 是最确定的一个：一个提示词，装上就少写废话代码，最差情况也只是没省到。
+省 AI 编程 token 的工具里，ponytail 是确定的一个：一个提示词，装上就少写废话代码，最差情况也只是没省到。
 
-caveman 方向对，但收益分两半：规则和 hooks 装完就生效，省钱的大头在 provider 代理层。代理接不上，能省多少不好说。
-
-两个工具的收益数字都来自各自仓库的自测，不是独立评测。
+caveman 不推荐。它宣传的 65% 省 token 来自聊天式文字回答；真实编码 agent 的输出大头是代码、diff 和工具调用，这些它原样保留，只剩工具调用之间的旁白能压。
 
 ---
 
@@ -60,76 +58,43 @@ OpenCode 1 没有 `plugin add`，在 `opencode.json` 加 `"plugin": ["@dietrichg
 
 ---
 
-## caveman：少说少读
+## caveman：宣传和实测
 
 仓库：[JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman)，Apache-2.0。
 
-最早是让模型用"穴居人语"简短回答的 skill，5.x 扩成六个部分：短回答、压缩喂给模型的日志/diff/JSON/测试输出、按问题自动选模型和推理档位、复用脚本、查 token 去向、压缩网页。
+最早是让模型用"穴居人语"简短回答的 skill。5.x 扩成六块：短回答、压缩喂给模型的日志/diff/JSON/测试输出、按问题选模型和推理档位、复用脚本、查 token 去向、压缩网页。默认全开。
 
-默认全开，每项能单独关，比如 `caveman off browse`。
+JetBrains 2026 年 7 月的[独立 A/B](https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/) 测了其中的短回答 skill：
 
-通用安装（Node.js 22.13+）：
+- 环境：Claude Code 2.1.200、claude-sonnet-5、SkillsBench 86 题、3 轮约 240 次运行，约 $106。
+- 强制开启 skill 后，82 个配对任务的输出 token 从 592k 降到 542k，少 8.5%。这是强制开启的上限，靠自动触发省得更少或没有。
+- 任务质量没有可检测差异：平均分 0.326 对 0.311（p=0.82），8 题更好、10 题更差、64 题持平。
+- 成本期望降约 10%，单次波动就能吃掉。
 
-```bash
-npx @caveman-ai/cli@latest
-```
+仓库自己的 [HONEST-NUMBERS](https://github.com/JuliusBrussee/caveman/blob/main/docs/HONEST-NUMBERS.md) 也写明了边界：
 
-它会扫描本机 Agent 和登录态，列出来让你确认后再改。
+- 短回答 skill 不压输入，输入压缩是 0%。跟 `Answer concisely.` 对照，n=10、单次运行、只量输出长度：caveman 中位 3%，ultracave 35%，megacave 9%，测的还是 3.1.0 的规则文本。
+- 对默认啰嗦回答能省多少，仓库没有公开实测。
+- [issue #145](https://github.com/JuliusBrussee/caveman/issues/145) 里用户估算规则块每轮多花约 1–1.5k 输入 token，短问答是净亏；他改用 70 token 的 `CLAUDE.md` 规则，效果接近 caveman lite。
+- [issue #506](https://github.com/JuliusBrussee/caveman/issues/506) 显示按请求计费的 Copilot premium requests 不会因为回答变短而减少。
 
-只装 OpenCode：
+5.x 新增的代理层有自己的数据：32 个任务上会话成本降 42.9%，另在 6 个确定性大工具输出负载上输入 token 少 33.2%。这是仓库自测，负载是固定的大段工具输出，不是开放式编码任务。OpenCode 里 `caveman enable opencode` 只接管 `openai`、`anthropic`、`opencode-go` 三类 provider；用别的 provider（比如本地网关 `magpie`）走不到代理，`caveman status` 会警告，只剩规则和工具输出改写。
 
-```bash
-npx -y github:JuliusBrussee/caveman -- --only opencode
-```
-
-会写入 `~/.config/opencode/plugins/caveman/`、`opencode.json` 和 `AGENTS.md`。npm 12 及以上要加 `--allow-git=root`。
-
-只装 Pi：
-
-```bash
-caveman enable pi
-```
-
-生成 `~/.pi/agent/extensions/caveman-native.js`。
-
-只想要 Claude Code 插件：
-
-```text
-/plugin marketplace add JuliusBrussee/caveman
-/plugin install caveman@caveman
-```
-
-常用检查命令：
-
-```bash
-caveman status        # 当前开了哪些
-caveman learn         # token 花在哪了
-caveman stats         # 省了多少
-caveman doctor        # 哪里配坏了
-```
-
-### 关键限制：provider 不在名单里就没代理
-
-OpenCode 里执行 `caveman enable opencode` 只会接管 `openai`、`anthropic`、`opencode-go` 三类 provider。当前用的是别的（比如本地网关 `magpie`）时，请求直接发上游，不经过代理压缩，也不计数；`caveman status` 会给出 warning。
-
-插件里的规则注入和工具输出改写还在跑，但 README 里"少读"那项 42.9% 的会话成本下降依赖代理层，provider 不在名单里就拿到。
-
-状态和卸载用 `caveman doctor opencode` 能看出哪些 hook 真在运行。
+想少看废话回答，直接在 `AGENTS.md` 或 `CLAUDE.md` 写一条简短规则，开销几十 token，不用装代理和插件。
 
 ---
 
 ## 怎么选
 
-先装 ponytail。不用改 provider，任何支持的 Agent 都能用，最差只是没效果。
+装 ponytail，不装 caveman。
 
-caveman 先跑 `caveman doctor opencode`（或对应 Agent），确认当前 provider 在接管列表里再装；不在的话只把它当规则加工具输出压缩插件，别按 README 的降幅预期账单。
-
-两个都要改 Agent 配置、读本机登录信息，只从上面的官方仓库和 npm 包安装。
+ponytail 不改 provider，任何支持的 Agent 都能用。caveman 要改 Agent 配置、读本机登录信息，省 token 的大头还绑在自家代理层。
 
 ---
 
 ## 边界
 
 - 模型质量、任务难度对账单的影响比这两个工具大。
+- JetBrains 测的是短回答 skill，不是 caveman 5.x 的代理层；代理层省多少只有仓库自家在窄工作负载上的数据，没有独立验证。
 - 两个同时装的叠加效果没有公开实测。
-- caveman README 里 Auto、token 去向修复、prompt cache 保温等多项标着未测量；magpie 这类自定义 provider 走代理没有验证过。
+- ponytail 的收益数字来自仓库自测，不是独立评测。
