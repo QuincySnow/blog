@@ -1,8 +1,8 @@
 ---
-title: First-time Playwright MCP Setup Guide
-description: Configure Playwright MCP in your AI coding assistant for browser automation
+title: First-time Playwright MCP Setup Guide (Deprecated)
+description: Playwright MCP is generally not recommended; this article is kept for historical reference
 pubDatetime: 2026-03-13T00:00:00Z
-modDatetime: 2026-03-13T00:00:00Z
+modDatetime: 2026-12-25T00:00:00Z
 draft: false
 tags:
   - playwright
@@ -11,6 +11,9 @@ tags:
   - tutorial
 lang: en
 ---
+
+> [!WARNING]
+> Deprecated. Playwright is generally not recommended: it launches a fresh browser with no login state, so login walls, Cloudflare, CAPTCHAs, and anti-bot sites often block it. Use [BrowserSkill](/blog/posts/en/2026-12-25-browserskill-over-playwright-en) instead.
 
 Playwright MCP is a Model Context Protocol server by Microsoft that provides browser automation. Using MCP, you can automate the browser from various AI coding assistants without writing test code.
 

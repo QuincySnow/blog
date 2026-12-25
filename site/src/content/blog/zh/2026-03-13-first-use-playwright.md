@@ -1,8 +1,8 @@
 ---
-title: 首次使用 Playwright MCP 完整指南
-description: 在 AI 编程助手中配置 Playwright MCP，实现浏览器自动化
+title: 首次使用 Playwright MCP 完整指南（已弃用）
+description: 一般情况下不推荐 Playwright MCP；本文仅作历史参考
 pubDatetime: 2026-03-13T00:00:00Z
-modDatetime: 2026-03-13T00:00:00Z
+modDatetime: 2026-12-25T00:00:00Z
 draft: false
 tags:
   - playwright
@@ -11,6 +11,9 @@ tags:
   - 教程
 lang: zh
 ---
+
+> [!WARNING]
+> 本文已弃用。一般情况下不推荐 Playwright：它每次启动没有登录态的全新浏览器，登录墙、Cloudflare、验证码和风控站点经常直接拦掉。改用 [BrowserSkill](/blog/posts/zh/2026-12-25-browserskill-over-playwright)。
 
 Playwright MCP 是 Microsoft 开发的 Model Context Protocol 服务器，提供浏览器自动化能力。使用 MCP 可以在各种 AI 编程助手中实现浏览器自动化，无需编写测试代码。
 
