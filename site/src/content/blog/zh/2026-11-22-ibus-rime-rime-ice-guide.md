@@ -1,8 +1,8 @@
 ---
 title: "ibus-rime + 雾凇拼音：一套流程通吃所有 Linux 发行版"
-description: "用系统自带的 IBus 加 Rime 引擎配雾凇拼音词库，Arch、Debian/Ubuntu、Fedora、openSUSE 都是一样的三步：装 ibus-rime、换词库、重新部署"
+description: "用系统自带的 IBus 加 Rime 引擎配雾凇拼音词库，Arch、Debian/Ubuntu、Fedora、openSUSE 都是一样的三步：装 ibus-rime、把词库放进用户目录、重新部署"
 pubDatetime: 2026-11-22T00:00:00Z
-modDatetime: 2026-11-22T00:00:00Z
+modDatetime: 2026-12-26T00:00:00Z
 draft: false
 tags:
   - Linux
@@ -47,7 +47,7 @@ GNOME 桌面上 IBus 是默认输入法框架，`ibus-rime` 装完只需要在�
 整套方案可以压缩成三句话：
 
 1. **装 `ibus-rime`** —— 命令随发行版变，包名基本都叫这个。
-2. **把雾凇拼音解压进 Rime 用户目录** —— 先清空目录，再复制文件。
+2. **把雾凇拼音解压进 Rime 用户目录** —— 找到用户目录，放进去就行。
 3. **重新部署** —— IBus 重启 + Rime 编译词库，几十秒后就能打字。
 
 后面每一步都会给出通用做法，并在需要时标注发行版差异。
@@ -133,42 +133,27 @@ curl -L -o ~/Downloads/rime-ice-full.zip \
 
 本文用 IBus 的路径；如果你在别的平台，把下面命令里的 `RIME_DIR` 换掉就行，后面的步骤一字不改。
 
-### 清空目录再复制
+### 放进去
 
-雾凇拼音的官方要求是**先清空用户目录内的全部文件**，再把压缩包里的所有文件复制进去。原因是旧配置、旧的 `default.yaml`、旧的 `build/` 缓存会和新方案打架，Rime 会静默加载默认配置而不是报错，排查起来很痛苦。
-
-保险起见，先把整个目录挪走当备份：
+全新安装就是把压缩包解到用户目录根下：
 
 ```bash
 RIME_DIR="$HOME/.config/ibus/rime"
+mkdir -p "$RIME_DIR"
+unzip -o ~/Downloads/rime-ice-full.zip -d "$RIME_DIR"
+ls "$RIME_DIR" | head   # 应能看到 default.yaml、rime_ice.schema.yaml 等
+```
 
-# 1. 备份旧目录（第一次安装时目录可能是空的，这条会失败，无所谓）
+`default.yaml` 必须直接在 `~/.config/ibus/rime/` 下，别多出一层 `rime-ice/` 目录，否则 Rime 找不到配置且不报错。
+
+**以前装过别的方案才需要看这一段**：官方要求先清空用户目录，旧 `default.yaml`、旧 `build/` 缓存和同名的 `cn_dicts/` 会和新方案打架；Rime 不报错，只会静默退回默认配置。做法是整目录挪走备份再解压：
+
+```bash
+RIME_DIR="$HOME/.config/ibus/rime"
 mv "$RIME_DIR" "$RIME_DIR.bak.$(date +%Y%m%d-%H%M%S)" 2>/dev/null
-
-# 2. 建一个干净的用户目录
 mkdir -p "$RIME_DIR"
-
-# 3. 解压雾凇拼音，文件全部落在用户目录根下
-unzip -o ~/Downloads/rime-ice-full.zip -d "$RIME_DIR"
-
-# 4. 确认关键文件在
-ls "$RIME_DIR" | head
-# 应该能看到 default.yaml、rime_ice.schema.yaml、squirrel.yaml 等
-```
-
-如果你不想挪整个目录、只想严格照官方说法清空内容，等价写法是：
-
-```bash
-RIME_DIR="$HOME/.config/ibus/rime"
-mkdir -p "$RIME_DIR"
-find "$RIME_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 unzip -o ~/Downloads/rime-ice-full.zip -d "$RIME_DIR"
 ```
-
-两点注意：
-
-- **不要**把压缩包解出一个 `rime-ice/` 子目录再整个塞进去。`default.yaml` 必须直接在 `~/.config/ibus/rime/` 下，多一层目录 Rime 就找不到配置。
-- 用 `unzip -o` 而不是图形解压工具，避免产生 `__MACOSX`、`.DS_Store` 之类的垃圾文件。
 
 Android 上的操作同理，只是没法用上面的 shell 命令：用文件管理器进到 `Android/data/org.fcitx.fcitx5.android/files/data/rime`，先删掉里面的内容，再把 zip 解压进去。Android 11+ 对 `Android/data` 的访问有限制，用 Fcitx5 自带的文件管理或 adb 更稳。
 
@@ -239,9 +224,9 @@ echo "$GTK_IM_MODULE | $QT_IM_MODULE | $XMODIFIERS"
 | --- | --- | --- |
 | **雾凇拼音（rime-ice）** | 最主流，全拼 + 多种双拼，词库精校，开箱即用 | <https://github.com/iDvel/rime-ice> |
 | **万象拼音（wanxiang）** | 主打语法模型与长句整句输入，配置更激进，适合追求「一句话一次上屏」 | <https://github.com/amzxyz/rime-wanxiang> |
-| **白霜拼音（rime-frost）** | 词库取向不同，偏纯净/简体优化，常被拿来和雾凇对比 | <https://github.com/gaboolic/rime-frost> |
+| **白霜拼音（rime-frost）** | 词库重算过字频词频，带细胞词库；简繁都有，不是只做简体 | <https://github.com/gaboolic/rime-frost> |
 
-三者的安装方式**完全相同**：下载发布包 → 清空用户目录 → 解压 → 重新部署。区别只在词库内容、默认方案和调参风格。先装雾凇用一两周，知道自己在意什么（词频？长句？双拼？）之后再换，比一上来就折腾配置划算得多。
+三者都是「下载 → 放进用户目录 → 重新部署」，区别只在下载的包和是否要清目录。白霜没有 `full.zip`，下仓库 ZIP（`archive/refs/heads/master.zip`），第一层是 `rime-frost-master/`，要把里面的文件挪进用户目录根下；详见 [ibus-rime + 白霜拼音](/blog/posts/zh/2026-12-26-ibus-rime-rime-frost-guide)。
 
 如果你更习惯用 plum 管理方案而不是手动替换文件，也可以：
 

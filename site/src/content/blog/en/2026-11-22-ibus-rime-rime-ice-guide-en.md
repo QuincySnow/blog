@@ -2,7 +2,7 @@
 title: "ibus-rime + Rime Ice: one input method setup for every Linux distro"
 description: "Install ibus-rime, drop the Rime Ice (雾凇拼音) dictionary into the user directory, redeploy. Arch, Debian/Ubuntu, Fedora and openSUSE all follow the same three steps"
 pubDatetime: 2026-11-22T00:00:00Z
-modDatetime: 2026-11-22T00:00:00Z
+modDatetime: 2026-12-26T00:00:00Z
 draft: false
 tags:
   - Linux
@@ -45,7 +45,7 @@ Do not install `ibus-rime` and `fcitx5-rime` and enable both. Two frameworks fig
 ## The three steps<span id="overview"></span>
 
 1. **Install `ibus-rime`** — the package name is the same nearly everywhere.
-2. **Unpack Rime Ice into the Rime user directory** — clear it first, then copy.
+2. **Unpack Rime Ice into the Rime user directory** — find the directory and put the files in.
 3. **Redeploy** — restart IBus and let Rime compile the dictionary.
 
 ---
@@ -112,44 +112,27 @@ The user directory depends on the **frontend**, not the distribution:
 | Weasel (Windows) | `%APPDATA%\Rime` |
 | Squirrel (macOS) | `~/Library/Rime` |
 
-### Clear it, then copy
+### Put it in
 
-Rime Ice's instructions are explicit: **empty the user directory first**, then copy everything from the zip in. Old configs, an old `default.yaml`, and a stale `build/` cache will fight the new schema — and Rime tends to silently fall back to defaults instead of erroring, which makes debugging miserable.
-
-Move the whole directory aside as a backup:
+For a fresh install, just extract the zip at the root of the user directory:
 
 ```bash
 RIME_DIR="$HOME/.config/ibus/rime"
+mkdir -p "$RIME_DIR"
+unzip -o ~/Downloads/rime-ice-full.zip -d "$RIME_DIR"
+ls "$RIME_DIR" | head   # expect default.yaml, rime_ice.schema.yaml, ...
+```
 
-# 1. Back up the old directory (fails harmlessly on a fresh install)
+`default.yaml` must sit directly in `~/.config/ibus/rime/`; an extra nested `rime-ice/` folder makes Rime miss the config silently.
+
+**Only if another schema was installed before**: Rime Ice's instructions say to empty the user directory first, because an old `default.yaml`, a stale `build/` cache and same-named `cn_dicts/` directories fight the new schema. Back the whole directory up and unpack into a clean one:
+
+```bash
+RIME_DIR="$HOME/.config/ibus/rime"
 mv "$RIME_DIR" "$RIME_DIR.bak.$(date +%Y%m%d-%H%M%S)" 2>/dev/null
-
-# 2. Create a clean one
 mkdir -p "$RIME_DIR"
-
-# 3. Unpack Rime Ice at the root of the user directory
-unzip -o ~/Downloads/rime-ice-full.zip -d "$RIME_DIR"
-
-# 4. Verify
-ls "$RIME_DIR" | head
-# default.yaml, rime_ice.schema.yaml, squirrel.yaml, ...
-```
-
-Strict “delete the contents” equivalent:
-
-```bash
-RIME_DIR="$HOME/.config/ibus/rime"
-mkdir -p "$RIME_DIR"
-find "$RIME_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 unzip -o ~/Downloads/rime-ice-full.zip -d "$RIME_DIR"
 ```
-
-Two things to avoid:
-
-- **Do not** end up with a nested `rime-ice/` folder. `default.yaml` must sit directly in `~/.config/ibus/rime/`; one extra level and Rime will not find the config.
-- Use `unzip -o`, not a GUI extractor, so you do not drag in `__MACOSX`/`.DS_Store` junk.
-
-On Android, do the same by hand: open `Android/data/org.fcitx.fcitx5.android/files/data/rime`, delete the contents, extract the zip there. Android 11+ restricts access to `Android/data`, so Fcitx5's own file picker or `adb` is more reliable.
 
 ---
 
@@ -212,9 +195,9 @@ echo "$GTK_IM_MODULE | $QT_IM_MODULE | $XMODIFIERS"
 | --- | --- | --- |
 | **Rime Ice (rime-ice)** | The mainstream default: full + several double-pinyin schemas, curated dictionary, good comments | <https://github.com/iDvel/rime-ice> |
 | **Wanxiang (万象拼音)** | Grammar-model heavy, long-sentence input, more opinionated config | <https://github.com/amzxyz/rime-wanxiang> |
-| **Rime Frost (白霜拼音)** | Different dictionary priorities, lighter/simplified-leaning; often compared with Ice | <https://github.com/gaboolic/rime-frost> |
+| **Rime Frost (白霜拼音)** | Word and character frequencies rebuilt from a separate corpus, ships cell dictionaries, covers both simplified and traditional | <https://github.com/gaboolic/rime-frost> |
 
-All three install **identically**: download the release zip → clear the user directory → extract → redeploy. Run Rime Ice for a week or two, find out what you actually care about (frequency, long sentences, double pinyin), then switch.
+All three are "download → put into the user directory → redeploy"; only the download and whether the directory needs clearing differ. Frost has no `full.zip`: grab the repo ZIP (`archive/refs/heads/master.zip`), which nests a `rime-frost-master/` folder — move its contents to the root of the user directory. See [ibus-rime + rime-frost](/blog/posts/zh/2026-12-26-ibus-rime-rime-frost-guide).
 
 If you prefer managing schemas with plum:
 

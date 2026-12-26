@@ -1,6 +1,6 @@
 ---
 title: "ibus-rime + rime-frost: a Rime dictionary with rebuilt word frequencies"
-description: "Install rime-frost on Linux with ibus-rime: add the engine, download the repo ZIP, clear the user directory, unpack, redeploy. The download URL and the verify filenames differ from Rime Ice"
+description: "Install rime-frost on Linux with ibus-rime: add the engine, find the user directory, drop the files in, redeploy. The download URL and the verify filenames differ from Rime Ice"
 pubDatetime: 2026-12-26T00:00:00Z
 modDatetime: 2026-12-26T00:00:00Z
 draft: false
@@ -87,36 +87,33 @@ A separate release asset, `rime-frost-schemas.zip` (release 1.0.6, 2026-11-23), 
 | Weasel (Windows) | `%APPDATA%\Rime` |
 | Squirrel (macOS) | `~/Library/Rime` |
 
-### Clear, then unpack
+### Put it in
 
-The frost README only says to unpack into the user directory and does not require clearing it. **If Rime Ice was already installed, clear it anyway**: both use `cn_dicts/` and same-named dictionary files, so overwriting mixes the two sets of dictionaries. Back up the whole directory and start clean:
+For a fresh install, unpack the repo ZIP at the root of the user directory and flatten the extra `rime-frost-master/` layer GitHub adds:
 
 ```bash
 RIME_DIR="$HOME/.config/ibus/rime"
-
-# 1. Back up the old directory (may not exist on a first install)
-mv "$RIME_DIR" "$RIME_DIR.bak.$(date +%Y%m%d-%H%M%S)" 2>/dev/null
-
-# 2. Create a clean user directory
 mkdir -p "$RIME_DIR"
 
-# 3. Unpack frost so files land at the directory root
 unzip -o ~/Downloads/rime-frost-master.zip -d "$RIME_DIR"
 
-# 4. Check the files are there
-ls "$RIME_DIR" | head
-# expect default.yaml, rime_frost.schema.yaml, rime_frost.dict.yaml, cn_dicts/, cn_dicts_cell/, ...
+# GitHub archives add one top-level folder; move its contents to the root
+shopt -s dotglob
+mv "$RIME_DIR/rime-frost-master"/* "$RIME_DIR/"
+rmdir "$RIME_DIR/rime-frost-master"
+
+ls "$RIME_DIR/rime_frost.schema.yaml" "$RIME_DIR/default.yaml"
 ```
 
-The GitHub archive unpacked into a single `rime-frost-master/` directory. **Move its contents to the root of `RIME_DIR`**: `default.yaml` must sit directly in `~/.config/ibus/rime/`, or Rime silently fails to find the configuration. Flatten it:
+`default.yaml` must sit directly in `~/.config/ibus/rime/`, or Rime misses the config without an error.
+
+**Only if Rime Ice was installed before**: both use `cn_dicts/` and same-named dictionary files, so overwriting mixes the two sets of dictionaries. Back up the old directory and unpack into a clean one:
 
 ```bash
-if [ -d "$RIME_DIR/rime-frost-master" ]; then
-  shopt -s dotglob
-  mv "$RIME_DIR/rime-frost-master"/* "$RIME_DIR/"
-  rmdir "$RIME_DIR/rime-frost-master"
-fi
-ls "$RIME_DIR/rime_frost.schema.yaml" "$RIME_DIR/default.yaml"
+RIME_DIR="$HOME/.config/ibus/rime"
+mv "$RIME_DIR" "$RIME_DIR.bak.$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$RIME_DIR"
+# then unpack and flatten as above
 ```
 
 ### Filenames differ from Rime Ice
@@ -161,11 +158,11 @@ After deploying, F4 should list 白霜拼音.
 
 ---
 
-## Optional: frost's built-in cell dictionaries
+## Cell dictionaries: included by default
 
-frost has an extra `cn_dicts_cell/` directory split by domain: `cn_dicts_cell/computer.dict.yaml` (computing/internet) and `cn_dicts_cell/game.dict.yaml` (game names), among others. They are not all loaded by default; check which `import_tables` entries `rime_frost.dict.yaml` lists, add the path you want, and redeploy.
+frost has an extra `cn_dicts_cell/` directory split by domain: `computer.dict.yaml` (computing/internet), `game.dict.yaml` (game names), and others. They are **already listed in `rime_frost.dict.yaml`'s `import_tables`**, so they load after unpack and redeploy; nothing to mount yourself.
 
-To mount your own dictionary, copy `rime_frost.dict.yaml` to `rime_frost_cell.dict.yaml`, change `name:` to `rime_frost_cell`, and append `cn_dicts_cell/computer` (or your own file) under `import_tables:`. Then point the scheme at it in `rime_frost.custom.yaml`:
+To add your own dictionary (a game's proper nouns, say), create `rime_frost_cell.dict.yaml` with `name: rime_frost_cell`, list the tables you want under `import_tables:`, and point the scheme at it in `rime_frost.custom.yaml`:
 
 ```yaml
 # rime_frost.custom.yaml
@@ -175,7 +172,7 @@ patch:
 
 Save and redeploy.
 
-Editing `rime_frost.dict.yaml` directly is the route the frost README gives, and **an upgrade will overwrite it**. The `*.custom.yaml` and separate dictionary file above survive upgrades.
+Editing `rime_frost.dict.yaml` directly also works, but **an upgrade overwrites it**.
 
 ---
 

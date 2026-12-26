@@ -1,6 +1,6 @@
 ---
 title: "ibus-rime + 白霜拼音：装一个重算过词频的 Rime 词库"
-description: "在 Linux 上用 ibus-rime 装白霜拼音（rime-frost）：装引擎、下仓库 ZIP、清空用户目录、解压、重新部署；download 地址、验证文件名和雾凇不同"
+description: "在 Linux 上用 ibus-rime 装白霜拼音（rime-frost）：装引擎、找用户目录、放文件、重新部署；下载地址和验证文件名与雾凇不同"
 pubDatetime: 2026-12-26T00:00:00Z
 modDatetime: 2026-12-26T00:00:00Z
 draft: false
@@ -22,7 +22,7 @@ lang: zh
 ## 三步总览<span id="overview"></span>
 
 1. 装 `ibus-rime`，在输入源里加上 Rime。
-2. 下载白霜的仓库 ZIP，解压到 `~/.config/ibus/rime`。
+2. 下载白霜的仓库 ZIP，解压到 `~/.config/ibus/rime` 根下。
 3. 重新部署：`ibus-daemon -drx` 后切一次 Rime。
 
 ---
@@ -76,7 +76,7 @@ curl -L -o ~/Downloads/rime-frost-master.zip \
   https://github.com/gaboolic/rime-frost/archive/refs/heads/master.zip
 ```
 
-另有一个 releases 资产 `rime-frost-schemas.zip`（1.0.6 版，2026-11-23 发布），里面只是方案文件，不含词库，**别拿它当整包**。要完整装就下仓库 ZIP。
+releases 里的 `rime-frost-schemas.zip`（1.0.6，2026-11-23）只有方案文件、不含词库，别拿它当整包；要完整装就下仓库 ZIP。
 
 ### 找到你的 Rime 用户目录
 
@@ -87,36 +87,33 @@ curl -L -o ~/Downloads/rime-frost-master.zip \
 | 小狼毫 Weasel（Windows） | `%APPDATA%\Rime` |
 | 鼠须管 Squirrel（macOS） | `~/Library/Rime` |
 
-### 清空再解压
+### 放进去
 
-白霜 README 只说「解压到如下路径即可」，没强制清空。**但如果你以前装过雾凇，就得清**：两套的 `cn_dicts/`、`cn_dicts_cell/`、词库文件同名，直接盖上去会互相污染，雾凇也会读到白霜的词库。从空目录或雾凇切过来，就整目录备份后换干净目录：
+全新安装就是解压到用户目录根下，再把 ZIP 自带的 `rime-frost-master/` 那一层挪平：
 
 ```bash
 RIME_DIR="$HOME/.config/ibus/rime"
-
-# 1. 备份旧目录（第一次装时可能不存在，失败无所谓）
-mv "$RIME_DIR" "$RIME_DIR.bak.$(date +%Y%m%d-%H%M%S)" 2>/dev/null
-
-# 2. 建一个干净的用户目录
 mkdir -p "$RIME_DIR"
 
-# 3. 解压白霜，文件全部落在用户目录根下
 unzip -o ~/Downloads/rime-frost-master.zip -d "$RIME_DIR"
 
-# 4. 确认文件在：多一层 rime-frost-master/ 目录不行
-ls "$RIME_DIR" | head
-# 应能看到 default.yaml、rime_frost.schema.yaml、rime_frost.dict.yaml、cn_dicts/、cn_dicts_cell/ 等
+# GitHub 归档 ZIP 多一层目录，把内容挪到根下
+shopt -s dotglob
+mv "$RIME_DIR/rime-frost-master"/* "$RIME_DIR/"
+rmdir "$RIME_DIR/rime-frost-master"
+
+ls "$RIME_DIR/rime_frost.schema.yaml" "$RIME_DIR/default.yaml"
 ```
 
-解压后会多出 `rime-frost-master/` 这一层目录（GitHub 归档 ZIP 的固定结构），**把里面的文件挪到 `RIME_DIR` 根下**，`default.yaml` 必须直接在 `~/.config/ibus/rime/` 里，多一层 Rime 就找不到配置且不会报错。确认完可以删掉那层：
+`default.yaml` 必须直接在 `~/.config/ibus/rime/` 里，多一层 Rime 就找不到配置且不会报错。
+
+**以前装过雾凇才需要看这一段**：两套的 `cn_dicts/`、`cn_dicts_cell/`、词库文件同名，直接盖上去会互相污染。从雾凇切过来，先把旧目录整个挪走备份，再按上面解压：
 
 ```bash
-if [ -d "$RIME_DIR/rime-frost-master" ]; then
-  shopt -s dotglob
-  mv "$RIME_DIR/rime-frost-master"/* "$RIME_DIR/"
-  rmdir "$RIME_DIR/rime-frost-master"
-fi
-ls "$RIME_DIR/rime_frost.schema.yaml" "$RIME_DIR/default.yaml"
+RIME_DIR="$HOME/.config/ibus/rime"
+mv "$RIME_DIR" "$RIME_DIR.bak.$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$RIME_DIR"
+# 然后照上面解压并挪平
 ```
 
 ### 白霜与雾凇的验证文件名不同
@@ -161,11 +158,11 @@ ls "$RIME_DIR/build" | head
 
 ---
 
-## 可选：白霜自带的细胞词库
+## 细胞词库：默认就带
 
-白霜比雾凇多一个 `cn_dicts_cell/` 目录，按领域拆了词库：`cn_dicts_cell/computer.dict.yaml`（计算机、互联网相关）、`cn_dicts_cell/game.dict.yaml`（游戏名）等。它们不是自动全装的，要看你 `rime_frost.dict.yaml` 里的 `import_tables` 列了哪些；想新增就把对应路径加进 `import_tables`，再重新部署。
+白霜比雾凇多一个 `cn_dicts_cell/` 目录，按领域拆了词库：`computer.dict.yaml`（计算机、互联网）、`game.dict.yaml`（游戏名）等。它们**已经在 `rime_frost.dict.yaml` 的 `import_tables` 里**，解压完重新部署就生效，不用自己挂。
 
-`import_tables` 写的是词库名，不是文件路径。想挂自己的词库，做法是复制 `rime_frost.dict.yaml` 改名成 `rime_frost_cell.dict.yaml`，`name:` 改成 `rime_frost_cell`，在 `import_tables:` 下追加 `cn_dicts_cell/computer` 之类；然后让白霜方案改用这个主词库，在 `rime_frost.custom.yaml` 里写：
+要再加自己的词库（比如某个游戏的专名），新建 `rime_frost_cell.dict.yaml`，`name:` 写 `rime_frost_cell`，`import_tables:` 列出要的词库，再在 `rime_frost.custom.yaml` 里让方案改用它：
 
 ```yaml
 # rime_frost.custom.yaml
@@ -173,9 +170,7 @@ patch:
   translator/dictionary: rime_frost_cell
 ```
 
-保存后重新部署。
-
-直接改 `rime_frost.dict.yaml`（加 `import_tables` 行）是白霜 README 给的路子，但**升级时会被覆盖**；上面的 `*.custom.yaml` 和独立词库文件不会被覆盖，改 `rime_frost.dict.yaml` 只在你不想多一个主文件时才用。
+保存后重新部署。改 `rime_frost.dict.yaml` 本身也行，但升级时会被覆盖。
 
 ---
 
@@ -185,7 +180,7 @@ patch:
 
 **下载慢？** 白霜没有雾凇那个南京大学镜像，只能直连 GitHub；网络差就自己在能访问 GitHub 的环境下好再传过去，或者用 `git clone --depth 1 https://github.com/gaboolic/rime-frost.git`。
 
-**白霜要不要额外装模型？** 不装也能用。白霜 README 提到没带语法模型也能跑；想要`.gram` 模型得另外装 `librime-plugin-octagram` 并下载官方模型，那是另一套配置。
+**白霜要不要额外装模型？** 不装也能用。想要 `.gram` 模型得另外装 `librime-plugin-octagram` 并下载模型，那是另一套配置。
 
 **怎么更新词库？** 白霜没有 `full.zip`，也没有官方自动更新。更新就是重新下载 ZIP 解压覆盖；但你自己加过的词、改过的 `*.custom.yaml` 要保留，覆盖前先看一遍。
 
@@ -194,4 +189,3 @@ patch:
 ## 相关阅读<span id="related"></span>
 
 - [ibus-rime + 雾凇拼音](/blog/posts/zh/2026-11-22-ibus-rime-rime-ice-guide)：同一套流程的雾凇版本，下载地址走 [full.zip](https://github.com/iDvel/rime-ice/releases/latest/download/full.zip)。
-- 其余词库和评测现状不在本篇范围，装完自己用常用词试，比看榜准。
