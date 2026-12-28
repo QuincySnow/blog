@@ -22,6 +22,24 @@ description: Conventions and structure for this Astro 7 blog (QuincySnow). Use w
   - 不要写 `npx add-skill`、`npx skills add`、`npm install -g` 等。
 - 本仓库内涉及「找 Skill / 装 Skill」的说明与示例均以 `bunx` 为准。
 
+## Linux 发行版安装命令：用表格按发行版分行
+
+- 文章里涉及多个 Linux 发行版的包安装命令时，统一用 Markdown 表格，一行对应一个发行版或同包管理器家族，不写成一个带注释的 bash 代码块：
+
+```markdown
+| 发行版 | 命令 |
+| --- | --- |
+| Arch / Manjaro / EndeavourOS | `sudo pacman -S <包名>` |
+| Debian / Ubuntu / Linux Mint / Pop!\_OS | `sudo apt install <包名>` |
+| Fedora | `sudo dnf install <包名>` |
+| openSUSE Tumbleweed / Leap | `sudo zypper install <包名>` |
+```
+
+- 同系列发行版合并到一行（如 Debian / Ubuntu / Linux Mint / Pop!\_OS），不要一个发行版拆成多行。
+- 英文版表头用 `| Distribution | Command |`，行内容保持同一结构。
+- 参考文章：`site/src/content/blog/zh/2026-12-26-ibus-rime-rime-frost-guide.md` 的「各发行版的包」一节、`site/src/content/blog/zh/2026-12-28-flatpak-bazaar-flatseal-guide.md`。
+- 包名或包管理器不确定时先查官方文档；只列确认存在的发行版包，不要把未验证的发行版凑进表格。
+
 ## 项目位置与 base
 
 - 站点源码在 **`site/`** 下；构建输出为 `site/dist/`。
@@ -186,6 +204,7 @@ bun run test:e2e   # playwright，19 个用例
 - [ ] 创建英文版 `site/src/content/blog/en/YYYY-MM-DD-slug-en.md`，frontmatter 含 `lang: en`
 - [ ] description 含冒号时加引号：`description: "内容"`
 - [ ] 代码块语言是 Shiki 支持的名字（`ini`、`bash`、`python`…）
+- [ ] 多发行版安装命令用 `| 发行版 | 命令 |` 表格，一个发行版或同包管理器家族一行，不写进 bash 代码块
 - [ ] 构建通过：`cd site && bun run build`
 
 ## 从 AI 草稿创建文章
