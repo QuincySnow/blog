@@ -1,17 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, afterAll } from 'vitest';
+import { close, open, text, visible } from './helpers';
 
-test('关于页可访问且标题正确', async ({ page }) => {
-	await page.goto('/blog/about');
-	await expect(page).toHaveURL(/\/blog\/about\/?/);
-	await expect(page).toHaveTitle(/QuincySnow|关于/);
+afterAll(close);
+
+test('关于页可访问且标题正确', () => {
+	const page = open('/blog/about');
+	expect(page.url).toMatch(/\/blog\/about\/?/);
+	expect(page.title).toMatch(/QuincySnow|关于/);
 });
 
-test('关于页包含作品集标题', async ({ page }) => {
-	await page.goto('/blog/about');
-	await expect(page.locator('main').getByText(/Open source projects|开源作品集/).first()).toBeVisible();
+test('关于页包含作品集标题', () => {
+	open('/blog/about');
+	expect(text('main')).toMatch(/Open source projects|开源作品集/);
 });
 
-test('关于页包含 GitHub 链接', async ({ page }) => {
-	await page.goto('/blog/about');
-	await expect(page.locator('main').getByRole('link', { name: /GitHub/i }).first()).toBeVisible();
+test('关于页包含 GitHub 链接', () => {
+	open('/blog/about');
+	expect(visible('main a[href*="github.com"]')).toBe(true);
 });
