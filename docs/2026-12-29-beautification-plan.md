@@ -10,10 +10,10 @@
   - E2E 改回 Playwright headless Chromium（21 条，约 1.5 秒）。
   - `?lang=` 深連結與文章語言切換對應翻譯版本。
 - 当前工作区已有未提交的美化 WIP：
-  - 文章页：正文 720px、17px / 1.9、段落与标题间距加大、标题与 meta 左对齐、TOC 靠近正文（对照 Astro 模板后由 780px 收至 720px）。
+  - 文章页：正文 760px、17px / 1.9、段落与标题间距加大、标题与 meta 左对齐、TOC 靠近正文（对照 Astro 模板后由 780px 调整为 760px）。
   - 首页：主栏 880px、bio、GitHub/RSS/关于链接、Topics chips。
 - 核心问题判断：
-  1. 正文之前 980px 对中文太长（一行约 55 字）；参考站普遍 512–736px，最终收窄至 720px。
+  1. 正文之前 980px 对中文太长（一行约 55 字）；参考站普遍 512–760px，最终定在 760px（接近 Astro Theme Pure）。
   2. 首页之前信息层级不足：只有站名+一句话+文章列表，缺「作者是谁、写什么、从哪里看」。
   3. 视觉识别度偏低：Atkinson + 蓝色强调 + 通用列表，干净但容易像 starter。
 
@@ -57,7 +57,7 @@ GitHub 星数/分叉为 2026-12-29 数据。
 - **排版**：沿用 Atkinson（已加载、可读性好）；标题字重更明确，正文 17px；等宽只用于代码、日期/序号等数据性信息。
 - **颜色**：保留现有蓝 `#2337ff` / 深色 `#8b9bff` 与对比度达标；识别元素可选终端绿/橙作为极少量点缀，先不加第二强调色，避免花。
 - **布局**：
-  - 文章页：720px 正文 + 280px TOC，1100px 外层 grid 居中；左对齐标题块；窄屏 16px。
+  - 文章页：760px 正文 + 280px TOC，1160px 外层 grid 居中；左对齐标题块；窄屏 16px。
   - 首页：880px 主栏，Hero（名字/定位/bio/链接）→ Topics chips → Recent posts。
   - 列表页（posts/tags）：与首页共享 880px 节奏和间距。
 - **动效**：只保留必要的 hover/focus 与一处进场节奏；`prefers-reduced-motion` 已全局兜底。
@@ -66,7 +66,7 @@ GitHub 星数/分叉为 2026-12-29 数据。
 
 ### P0：收尾当前 WIP（小）
 
-- [x] 复核文章页 720px / 17px 在 1920、1280、900 以下断点的表现。
+- [x] 复核文章页 760px / 17px 在 1920、1280、900 以下断点的表现。
 - [x] 复核首页 Hero、Topics、最近文章在桌面/窄窗/深色模式的表现。
 - [x] 确认 bio 文案（当前 `site/src/i18n.ts` 的 `home.bio` 为初稿）。
 - [x] 跑 `bun run build`、`bun run test`、`bun run test:e2e`，截图留档。
@@ -77,7 +77,7 @@ GitHub 星数/分叉为 2026-12-29 数据。
 ### P1：文章阅读体验精修（小–中）
 
 - [x] 标题块：长标题换行、日期/更新日期 meta、tags 间距复核；小屏标题字级适当收敛。
-- [x] 正文元素：列表、引用、callout、表格、代码块在 720px 下的间距/字号统一；`h2` 上间距核对。
+- [x] 正文元素：列表、引用、callout、表格、代码块在 760px 下的间距/字号统一；`h2` 上间距核对。
 - [x] TOC：≤1280 宽度下与正文间距、≤900 隐藏逻辑复核；长目录粘性滚动不遮挡标题。
 - [x] 内文图片：补 `width/height`（CLS）与移动端缩放；保留 zoom 键盘可用。
 - [x] 元信息：文章页可选显示阅读时间/字数（决定不加，保持页面干净）。
@@ -158,4 +158,4 @@ bun run test:e2e   # Playwright headless，21 用例
 - `c2d3bc7` fix(a11y): improve search mark, code comment and copy focus contrast
 - 最终验证：`bun run build` 314 pages、`bun run test` 22/22、`bun run test:e2e` 23/23（移除 Featured 的两个 e2e 测试后）；首页/文章/列表/标签/关于在浅色/深色与桌面/窄窗下通过 Playwright 检查。
 - 保留项：`.woff` 字体、TOC 纯 JS 生成（无 JS 时侧栏为空）；Featured 已撤除，首页不再显示精选区块。
-- 追加调整（用户反馈正文仍挤）：对照 AstroPaper（736px/16px）、Astro Micro（616px/16px）、Chiri（512px/15px）、Antfu（650px/16px）等正文页后，将本站正文从 780px/18px/1.85 收紧到 680px/17px/1.9；用户反馈可再宽一点，最终定为 720px/17px/1.9（约 42 字/行），保留加大后的段落/标题/代码块/表格/图片间距；窄屏 16px。
+- 追加调整（用户反馈正文仍挤）：对照 AstroPaper（736px/16px）、Astro Micro（616px/16px）、Chiri（512px/15px）、Antfu（650px/16px）等正文页后，将本站正文从 780px/18px/1.85 收紧到 680px/17px/1.9；用户反馈可再宽一点，先后调到 720px、最终 760px/17px/1.9（约 45 字/行），保留加大后的段落/标题/代码块/表格/图片间距；窄屏 16px。
