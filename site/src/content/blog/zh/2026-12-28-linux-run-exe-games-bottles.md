@@ -4,6 +4,7 @@ description: "用 Bottles 在 Linux 跑 exe 游戏的步骤，以及 Soda、Prot
 pubDatetime: 2026-12-28T00:00:00Z
 modDatetime: 2026-12-28T00:00:00Z
 draft: false
+featured: true
 tags:
   - Linux
   - Gaming

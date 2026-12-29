@@ -28,58 +28,6 @@ const firstImageSrc = firstHero ? getImage({ src: firstHero, width: 720, height:
 			preloadImage={firstImageSrc ? withBase(firstImageSrc) : undefined}
 		/>
 		<style>
-			.blog-list {
-				list-style: none;
-				margin: 0;
-				padding: 0;
-				display: flex;
-				flex-direction: column;
-				gap: 0.5rem;
-			}
-			.blog-list li {
-				margin: 0;
-				padding: 0;
-			}
-			.blog-list a {
-				display: block;
-				text-decoration: none;
-				padding: 1.1rem 0;
-				border-bottom: 1px solid rgb(var(--border));
-			}
-			.blog-list a:hover .title,
-			.blog-list a:hover .date,
-			.blog-list a:hover .tags {
-				color: var(--accent);
-			}
-			.blog-list .title {
-				margin: 0 0 0.5rem;
-				font-size: 1.35rem;
-				line-height: 1.4;
-				color: rgb(var(--text-heading));
-				transition: color var(--duration-fast) var(--ease-out);
-			}
-			.blog-list .date {
-				margin: 0;
-				font-size: 0.9rem;
-				color: rgb(var(--text));
-				opacity: 0.85;
-				transition: color var(--duration-fast) var(--ease-out);
-			}
-			.blog-list .tags {
-				margin: 0.5rem 0 0;
-				font-size: 0.85rem;
-				color: rgb(var(--text));
-				opacity: 0.75;
-				transition: color var(--duration-fast) var(--ease-out);
-			}
-			.blog-list .tag {
-				display: inline-block;
-				margin-right: 0.5rem;
-			}
-			.blog-list img {
-				margin-bottom: 0.75rem;
-				border-radius: 12px;
-			}
 			.blog-page-title {
 				margin: 0 0 1.5rem;
 				font-size: 1.5rem;
@@ -94,19 +42,20 @@ const firstImageSrc = firstHero ? getImage({ src: firstHero, width: 720, height:
 	</head>
 	<body>
 		<Header />
-		<main id="main" class="animate-fade-in">
-			<h1 class="blog-page-title" data-i18n="nav.posts">博客</h1>
+		<main id="main" class="list-main animate-fade-in">
+			<h1 class="blog-page-title" data-i18n="nav.posts">文章</h1>
 			<section aria-label="文章列表" data-i18n-aria="posts.listLabel">
-				<ul class="blog-list animate-stagger-children">
+				<ul class="post-list animate-stagger-children">
 					{
 						posts.map((post, index) => {
 							const postLang = post.data.lang ?? 'zh';
 							const isFirstImage = index === 0 && post.data.heroImage;
 							return (
 							<li class:list={['post-lang-' + postLang]} data-post-lang={postLang}>
-								<a href={withBase(`/posts/${post.id}/`)} class="hover-lift">
+								<a href={withBase(`/posts/${post.id}/`)}>
 									{post.data.heroImage && (
 										<Image
+											class="post-item-image"
 											width={720}
 											height={360}
 											src={post.data.heroImage}
@@ -116,17 +65,20 @@ const firstImageSrc = firstHero ? getImage({ src: firstHero, width: 720, height:
 											decoding={isFirstImage ? 'async' : undefined}
 										/>
 									)}
-									<h2 class="title">{post.data.title}</h2>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} lang={postLang} />
+									<p class="post-item-meta">
+										<span class="post-item-date">
+											<FormattedDate date={post.data.pubDate} lang={postLang} />
+										</span>
+										{post.data.tags && post.data.tags.length > 0 && (
+											<span class="post-item-tags">
+												{post.data.tags.slice(0, 5).map((t) => (
+													<span class="tag">{t}</span>
+												))}
+											</span>
+										)}
 									</p>
-									{post.data.tags && post.data.tags.length > 0 && (
-										<p class="tags">
-											{post.data.tags.slice(0, 5).map((t) => (
-												<span class="tag">{t}</span>
-											))}
-										</p>
-									)}
+									<h2 class="post-item-title">{post.data.title}</h2>
+									<p class="post-item-desc">{post.data.description}</p>
 								</a>
 							</li>
 						); })

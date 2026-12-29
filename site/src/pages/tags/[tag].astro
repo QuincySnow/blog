@@ -56,48 +56,6 @@ const titleSuffix = DEFAULT_LANG === 'zh' ? `标签：${tag}` : `Tag: ${tag}`;
 				font-size: 0.95rem;
 				color: rgb(var(--gray));
 			}
-			.tag-posts-list {
-				list-style: none;
-				margin: 0;
-				padding: 0;
-				display: flex;
-				flex-direction: column;
-				gap: 0.5rem;
-			}
-			.tag-posts-list li {
-				margin: 0;
-				padding: 0;
-			}
-			.tag-posts-list a {
-				display: block;
-				text-decoration: none;
-				padding: 1.1rem 0;
-				border-bottom: 1px solid rgb(var(--border));
-				transition: color 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
-			}
-			.tag-posts-list a:hover {
-				color: var(--accent);
-			}
-			.tag-posts-list a:hover .item-title,
-			.tag-posts-list a:hover .item-date {
-				color: var(--accent);
-			}
-			.item-title {
-				margin: 0 0 0.35rem;
-				font-size: 1.2rem;
-				line-height: 1.4;
-				color: rgb(var(--text-heading));
-			}
-			.item-date {
-				margin: 0;
-				font-size: 0.88rem;
-				color: rgb(var(--text));
-				opacity: 0.85;
-			}
-			.tag-posts-list img {
-				margin-bottom: 0.5rem;
-				border-radius: 10px;
-			}
 			.back-link {
 				display: inline-block;
 				margin-bottom: 1rem;
@@ -117,7 +75,7 @@ const titleSuffix = DEFAULT_LANG === 'zh' ? `标签：${tag}` : `Tag: ${tag}`;
 	</head>
 	<body>
 		<Header />
-		<main id="main" class="animate-fade-in">
+		<main id="main" class="list-main animate-fade-in">
 			<a href={withBase('/tags/')} class="back-link hover-back" data-i18n="tags.back">← 全部标签</a>
 			<h1 class="tag-page-title">{tag}</h1>
 			<p class="tag-page-meta post-lang-zh">
@@ -127,20 +85,37 @@ const titleSuffix = DEFAULT_LANG === 'zh' ? `标签：${tag}` : `Tag: ${tag}`;
 				{postCounts.en} <span data-i18n-plural="tags.postCount" data-count={postCounts.en}>篇文章</span>
 			</p>
 			{posts.length > 0 ? (
-				<ul class="tag-posts-list animate-stagger-children">
+				<ul class="post-list animate-stagger-children">
 					{
 						posts.map((post) => {
 							const postLang = post.data.lang ?? 'zh';
 							return (
 								<li class:list={['post-lang-' + postLang]} data-post-lang={postLang}>
-									<a href={withBase(`/posts/${post.id}/`)} class="hover-lift">
+									<a href={withBase(`/posts/${post.id}/`)}>
 										{post.data.heroImage && (
-											<Image width={640} height={320} src={post.data.heroImage} alt="" loading="lazy" />
+											<Image
+												class="post-item-image"
+												width={720}
+												height={360}
+												src={post.data.heroImage}
+												alt=""
+												loading="lazy"
+											/>
 										)}
-										<h2 class="item-title">{post.data.title}</h2>
-										<p class="item-date">
-											<FormattedDate date={post.data.pubDate} lang={postLang} />
+										<p class="post-item-meta">
+											<span class="post-item-date">
+												<FormattedDate date={post.data.pubDate} lang={postLang} />
+											</span>
+											{post.data.tags && post.data.tags.length > 0 && (
+												<span class="post-item-tags">
+													{post.data.tags.slice(0, 5).map((t) => (
+														<span class="tag">{t}</span>
+													))}
+												</span>
+											)}
 										</p>
+										<h2 class="post-item-title">{post.data.title}</h2>
+										<p class="post-item-desc">{post.data.description}</p>
 									</a>
 								</li>
 							);

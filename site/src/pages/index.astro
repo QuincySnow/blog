@@ -10,9 +10,17 @@ import { tagSlug } from '../utils/tagSlug';
 const allPosts = (await getCollection('blog'))
 	.filter((p) => !p.data.draft)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const postsByLang = {
+	zh: allPosts.filter((p) => (p.data.lang ?? 'zh') === 'zh'),
+	en: allPosts.filter((p) => p.data.lang === 'en'),
+};
+const featuredByLang = {
+	zh: postsByLang.zh.filter((p) => p.data.featured).slice(0, 2),
+	en: postsByLang.en.filter((p) => p.data.featured).slice(0, 2),
+};
 const recentByLang = {
-	zh: allPosts.filter((p) => (p.data.lang ?? 'zh') === 'zh').slice(0, 8),
-	en: allPosts.filter((p) => p.data.lang === 'en').slice(0, 8),
+	zh: postsByLang.zh.filter((p) => !p.data.featured).slice(0, 8),
+	en: postsByLang.en.filter((p) => !p.data.featured).slice(0, 8),
 };
 const tagCounts = new Map<string, number>();
 for (const post of allPosts) {
@@ -31,10 +39,6 @@ const topTags = Array.from(tagCounts.entries())
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
-			.home-main {
-				width: 880px;
-				max-width: calc(100% - 3rem);
-			}
 			.home-intro {
 				margin-bottom: 2rem;
 				padding-bottom: 1.75rem;
@@ -72,7 +76,8 @@ const topTags = Array.from(tagCounts.entries())
 			.home-links a:hover {
 				text-decoration: underline;
 			}
-			.home-topics {
+			.home-topics,
+			.home-featured {
 				margin-bottom: 2rem;
 			}
 			.section-head {
@@ -114,62 +119,79 @@ const topTags = Array.from(tagCounts.entries())
 				text-decoration: none;
 				transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
 			}
-			.topic-chip:hover {
+			.topic-chip:hover,
+			.topic-chip:focus-visible {
 				color: var(--accent);
 				border-color: var(--accent);
+				background: rgba(35, 55, 255, 0.06);
 			}
 			[data-theme="dark"] .topic-chip {
 				background: rgba(255, 255, 255, 0.04);
 			}
-			.recent-title {
+			[data-theme="dark"] .topic-chip:hover,
+			[data-theme="dark"] .topic-chip:focus-visible {
+				background: rgba(139, 155, 255, 0.12);
+			}
+			.home-section-title {
 				margin: 0 0 1rem;
 				font-size: 1.25rem;
 				color: rgb(var(--text-heading));
 			}
-			.home-posts {
+			.featured-list {
 				list-style: none;
 				margin: 0;
 				padding: 0;
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 0.9rem;
 			}
-			.home-posts li {
+			.featured-list li {
 				margin: 0;
 				padding: 0;
 			}
-			.home-posts a {
-				display: grid;
-				grid-template-columns: 7rem minmax(0, 1fr);
-				column-gap: 1.25rem;
-				row-gap: 0.3rem;
+			.featured-list a {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				padding: 1rem 1.15rem;
+				border: 1px solid rgb(var(--border));
+				border-left: 2px solid var(--accent);
+				border-radius: var(--radius-md);
+				background: rgba(var(--gray), 0.04);
 				text-decoration: none;
-				padding: 1.15rem 0;
-				border-bottom: 1px solid rgb(var(--border));
+				transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
 			}
-			.home-posts a:hover .post-title {
+			.featured-list a:hover {
+				border-color: var(--accent);
+				background: rgba(35, 55, 255, 0.05);
+			}
+			.featured-list a:hover .featured-title {
 				color: var(--accent);
 			}
-			.home-posts .post-date {
-				grid-column: 1;
-				grid-row: 1 / span 2;
-				padding-top: 0.2rem;
-				margin: 0;
-				font-size: 0.85rem;
+			[data-theme="dark"] .featured-list a {
+				background: rgba(255, 255, 255, 0.03);
+			}
+			[data-theme="dark"] .featured-list a:hover {
+				background: rgba(139, 155, 255, 0.08);
+			}
+			.featured-meta {
+				margin: 0 0 0.35rem;
+				font-size: 0.8rem;
 				line-height: 1.5;
 				color: rgb(var(--text));
-				opacity: 0.8;
+				opacity: 0.75;
 				font-variant-numeric: tabular-nums;
 			}
-			.home-posts .post-title {
-				grid-column: 2;
+			.featured-title {
 				margin: 0;
-				font-size: 1.15rem;
+				font-size: 1.1rem;
 				line-height: 1.45;
 				color: rgb(var(--text-heading));
 				transition: color var(--duration-fast) var(--ease-out);
 			}
-			.home-posts .post-desc {
-				grid-column: 2;
-				margin: 0;
-				font-size: 0.92rem;
+			.featured-desc {
+				margin: 0.4rem 0 0;
+				font-size: 0.9rem;
 				line-height: 1.6;
 				color: rgb(var(--text));
 				opacity: 0.82;
@@ -179,14 +201,9 @@ const topTags = Array.from(tagCounts.entries())
 				overflow: hidden;
 			}
 			@media (max-width: 640px) {
-				.home-posts a {
-					display: flex;
-					flex-direction: column;
-					gap: 0.3rem;
+				.featured-list {
+					grid-template-columns: 1fr;
 				}
-				.home-posts .post-title { order: 1; }
-				.home-posts .post-desc { order: 2; }
-				.home-posts .post-date { order: 3; margin-top: 0.15rem; }
 			}
 			.more-link {
 				display: inline-block;
@@ -213,7 +230,7 @@ const topTags = Array.from(tagCounts.entries())
 				<h1>QuincySnow</h1>
 				<p class="home-tagline" data-i18n="home.intro">技术笔记与代码分享。</p>
 				<p class="home-bio" data-i18n="home.bio">
-					记录我在 Linux 桌面、Flatpak、开源工具和 AI 编程工具上的实践与踩坑，尽量写成可以直接照做、以后自己也看得懂的笔记。
+					记录 Linux 桌面、Flatpak、开源工具和 AI 编程工具上的实践，尽量写成可以直接照做的笔记。
 				</p>
 				<div class="home-links">
 					<a href="https://github.com/QuincySnow" target="_blank" rel="noopener noreferrer" translate="no">GitHub</a>
@@ -236,18 +253,49 @@ const topTags = Array.from(tagCounts.entries())
 					))}
 				</ul>
 			</section>
-			<h2 class="recent-title" data-i18n="home.recentTitle">最近文章</h2>
+			{(['zh', 'en'] as const).map((lang) =>
+				featuredByLang[lang].length > 0 && (
+					<section
+						class:list={['home-featured', `post-lang-${lang}`]}
+						aria-labelledby={`home-featured-title-${lang}`}
+					>
+						<h2
+							id={`home-featured-title-${lang}`}
+							class="home-section-title"
+							data-i18n="home.featuredTitle"
+						>
+							{lang === 'zh' ? '精选' : 'Featured'}
+						</h2>
+						<ul class="featured-list animate-stagger-children">
+							{featuredByLang[lang].map((post) => (
+								<li>
+									<a href={withBase(`/posts/${post.id}/`)}>
+										<span class="featured-meta">
+											<FormattedDate date={post.data.pubDate} lang={lang} />
+										</span>
+										<h3 class="featured-title">{post.data.title}</h3>
+										<p class="featured-desc">{post.data.description}</p>
+									</a>
+								</li>
+							))}
+						</ul>
+					</section>
+				)
+			)}
+			<h2 class="home-section-title" data-i18n="home.recentTitle">最近文章</h2>
 			{
 				(['zh', 'en'] as const).map((lang) => (
-					<ul class:list={['home-posts', `post-lang-${lang}`, 'animate-stagger-children']}>
+					<ul class:list={['post-list', `post-lang-${lang}`, 'animate-stagger-children']}>
 						{recentByLang[lang].map((post) => (
 							<li>
 								<a href={withBase(`/posts/${post.id}/`)}>
-									<span class="post-date">
-										<FormattedDate date={post.data.pubDate} lang={lang} />
-									</span>
-									<h3 class="post-title">{post.data.title}</h3>
-									<span class="post-desc">{post.data.description}</span>
+									<p class="post-item-meta">
+										<span class="post-item-date">
+											<FormattedDate date={post.data.pubDate} lang={lang} />
+										</span>
+									</p>
+									<h3 class="post-item-title">{post.data.title}</h3>
+									<p class="post-item-desc">{post.data.description}</p>
 								</a>
 							</li>
 						))}

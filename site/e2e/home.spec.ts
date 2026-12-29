@@ -31,3 +31,40 @@ test('文章列表页可访问', async ({ page }) => {
 	await expect(page).toHaveURL(/\/blog\/posts\/?$/);
 	await expect(page).toHaveTitle(/QuincySnow|文章|Articles/);
 });
+
+test('首页精选最多两篇且不与最近文章重复', async ({ page }) => {
+	await page.goto('/blog/');
+	const featured = page.locator('.home-featured:visible .featured-list a');
+	const count = await featured.count();
+	expect(count).toBeGreaterThan(0);
+	expect(count).toBeLessThanOrEqual(2);
+	const featuredHrefs = await featured.evaluateAll((els) =>
+		els.map((el) => el.getAttribute('href') ?? ''),
+	);
+	expect(new Set(featuredHrefs).size).toBe(featuredHrefs.length);
+	const recentHrefs = await page
+		.locator('.post-list:visible a')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+	expect(recentHrefs.length).toBeGreaterThan(0);
+	for (const href of featuredHrefs) {
+		expect(recentHrefs).not.toContain(href);
+	}
+});
+
+test('首页精选标题随语言切换', async ({ page }) => {
+	await page.goto('/blog/?lang=zh');
+	await expect(page.locator('.home-featured:visible .home-section-title')).toHaveText('精选');
+	await page.goto('/blog/?lang=en');
+	await expect(page.locator('.home-featured:visible .home-section-title')).toHaveText('Featured');
+});
+
+test('首页与列表页窄窗无横向溢出', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 812 });
+	for (const path of ['/blog/', '/blog/posts', '/blog/tags/Linux']) {
+		await page.goto(path);
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		);
+		expect(overflow, path).toBeLessThanOrEqual(1);
+	}
+});

@@ -12,6 +12,7 @@ const blog = defineCollection({
 					pubDatetime: z.coerce.date(),
 					modDatetime: z.coerce.date().optional(),
 					draft: z.boolean().optional(),
+					featured: z.boolean().optional(),
 					tags: z.array(z.string()).optional(),
 					heroImage: z.optional(image()),
 					lang: z.enum(['zh', 'en']).optional(),
