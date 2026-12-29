@@ -73,6 +73,7 @@
 	font-display: swap;
 }
 html {
+	font-size: clamp(16px, 0.75vw, 18px);
 	scroll-behavior: smooth;
 	/* 预留滚动条空间，避免切换主题时滚动条显隐导致导航/内容右移 */
 	scrollbar-gutter: stable;
@@ -94,7 +95,7 @@ body {
 	word-wrap: break-word;
 	overflow-wrap: break-word;
 	color: rgb(var(--text));
-	font-size: 20px;
+	font-size: 1.25rem;
 	line-height: 1.7;
 	transition: background-color var(--duration-normal) var(--ease-out), color var(--duration-normal) var(--ease-out);
 }
@@ -263,10 +264,10 @@ hr {
 	}
 }
 
-/* 首页与列表页共享 880px 主栏 */
+/* 首页与列表页共享窄主栏（16→18px 根字号时同比放大） */
 .home-main,
 .list-main {
-	width: 880px;
+	width: 55rem;
 	max-width: calc(100% - 3rem);
 }
 @media (max-width: 720px) {
