@@ -27,6 +27,9 @@ export const i18n = {
 		},
 		home: {
 			intro: 'Tech notes & code sharing.',
+			bio: 'Practical notes on Linux desktops, Flatpak, open-source tools, and AI coding tools—written so I can follow them again later.',
+			topicsTitle: 'Topics',
+			allTopics: 'All tags →',
 			recentTitle: 'Recent posts',
 			morePosts: 'All posts →',
 		},
@@ -112,6 +115,9 @@ export const i18n = {
 		},
 		home: {
 			intro: '技术笔记与代码分享。',
+			bio: '记录我在 Linux 桌面、Flatpak、开源工具和 AI 编程工具上的实践与踩坑，尽量写成可以直接照做、以后自己也看得懂的笔记。',
+			topicsTitle: '主题',
+			allTopics: '全部标签 →',
 			recentTitle: '最近文章',
 			morePosts: '全部文章 →',
 		},

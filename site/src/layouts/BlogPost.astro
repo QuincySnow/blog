@@ -61,25 +61,25 @@ import { tagSlug } from '../utils/tagSlug';
 				gap: 2.25rem;
 				align-items: flex-start;
 				width: 100%;
-				max-width: 1320px;
+				max-width: 1200px;
 				margin: 0 auto;
 				padding: 0 2rem 1.5rem;
 				box-sizing: border-box;
 			}
 			.post-content {
-				flex: 0 1 980px;
-				max-width: 980px;
+				flex: 0 1 780px;
+				max-width: 780px;
 				min-width: 0;
 			}
 			.prose {
 				width: 100%;
 				max-width: 100%;
 				margin: 0;
-				padding: 2rem 0 1.5rem;
+				padding: 1.25rem 0 1.5rem;
 				color: rgb(var(--text));
-				line-height: 1.8;
-				font-size: 1.0625rem;
-				letter-spacing: 0.01em;
+				line-height: 1.85;
+				font-size: 1.125rem;
+				letter-spacing: 0.005em;
 			}
 			.prose-content p {
 				margin-bottom: 1.5em;
@@ -257,9 +257,9 @@ import { tagSlug } from '../utils/tagSlug';
 				background: rgba(255, 255, 255, 0.03);
 			}
 			.toc-sidebar {
-				width: 300px;
-				flex: 0 0 300px;
-				margin-left: auto;
+				width: 280px;
+				flex: 0 0 280px;
+				margin-left: 0;
 				position: sticky;
 				top: 1.5rem;
 				padding: 1rem 0 0 1rem;
@@ -273,7 +273,7 @@ import { tagSlug } from '../utils/tagSlug';
 				}
 				.post-content {
 					flex: 1 1 0;
-					max-width: 100%;
+					max-width: 780px;
 				}
 				.toc-sidebar {
 					width: min(280px, 24%);
@@ -334,9 +334,9 @@ import { tagSlug } from '../utils/tagSlug';
 				}
 			}
 			.title {
-				margin-bottom: 1.5em;
+				margin-bottom: 0.5em;
 				padding: 0.5em 0 1.25em;
-				text-align: center;
+				text-align: left;
 				line-height: 1.25;
 			}
 			.title h1 {
@@ -347,7 +347,7 @@ import { tagSlug } from '../utils/tagSlug';
 				color: rgb(var(--text-heading));
 			}
 			.title hr {
-				margin: 1.25em auto 0;
+				margin: 1.25em 0 0;
 				width: 3rem;
 				border: none;
 				border-top: 3px solid var(--accent);

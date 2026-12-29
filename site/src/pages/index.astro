@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE, withBase } from '../consts';
+import { tagSlug } from '../utils/tagSlug';
 
 const allPosts = (await getCollection('blog'))
 	.filter((p) => !p.data.draft)
@@ -13,6 +14,16 @@ const recentByLang = {
 	zh: allPosts.filter((p) => (p.data.lang ?? 'zh') === 'zh').slice(0, 8),
 	en: allPosts.filter((p) => p.data.lang === 'en').slice(0, 8),
 };
+const tagCounts = new Map<string, number>();
+for (const post of allPosts) {
+	for (const tag of post.data.tags ?? []) {
+		tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+	}
+}
+const topTags = Array.from(tagCounts.entries())
+	.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+	.slice(0, 8)
+	.map(([name]) => name);
 ---
 
 <!doctype html>
@@ -20,19 +31,95 @@ const recentByLang = {
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
+			.home-main {
+				width: 880px;
+				max-width: calc(100% - 3rem);
+			}
 			.home-intro {
 				margin-bottom: 2rem;
-				padding-bottom: 1.5rem;
+				padding-bottom: 1.75rem;
 				border-bottom: 1px solid rgb(var(--border));
 			}
 			.home-intro h1 {
-				margin: 0 0 0.75rem;
-				font-size: 1.75rem;
+				margin: 0 0 0.5rem;
+				font-size: 2.1rem;
+				letter-spacing: -0.02em;
 			}
-			.home-intro p {
+			.home-intro .home-tagline {
 				margin: 0;
 				color: rgb(var(--text));
-				line-height: 1.7;
+				line-height: 1.6;
+				opacity: 0.85;
+			}
+			.home-intro .home-bio {
+				margin: 0.75rem 0 0;
+				max-width: 62ch;
+				color: rgb(var(--text));
+				line-height: 1.75;
+			}
+			.home-links {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem 1.1rem;
+				margin-top: 1rem;
+				font-size: 0.95rem;
+			}
+			.home-links a {
+				color: var(--accent);
+				text-decoration: none;
+				font-weight: 500;
+			}
+			.home-links a:hover {
+				text-decoration: underline;
+			}
+			.home-topics {
+				margin-bottom: 2rem;
+			}
+			.section-head {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 1rem;
+				margin-bottom: 0.9rem;
+			}
+			.section-head h2 {
+				margin: 0;
+				font-size: 1.25rem;
+				color: rgb(var(--text-heading));
+			}
+			.section-head a {
+				font-size: 0.9rem;
+				color: var(--accent);
+				text-decoration: none;
+				white-space: nowrap;
+			}
+			.section-head a:hover {
+				text-decoration: underline;
+			}
+			.topic-list {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.6rem 0.75rem;
+			}
+			.topic-chip {
+				display: inline-block;
+				padding: 0.35em 0.8em;
+				border: 1px solid rgb(var(--border));
+				border-radius: 999px;
+				color: rgb(var(--text));
+				font-size: 0.88rem;
+				text-decoration: none;
+				transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+			}
+			.topic-chip:hover {
+				color: var(--accent);
+				border-color: var(--accent);
+			}
+			[data-theme="dark"] .topic-chip {
+				background: rgba(255, 255, 255, 0.04);
 			}
 			.recent-title {
 				margin: 0 0 1rem;
@@ -121,10 +208,33 @@ const recentByLang = {
 	</head>
 	<body class="home">
 		<Header />
-		<main id="main" class="animate-fade-in">
+		<main id="main" class="home-main animate-fade-in">
 			<section class="home-intro animate-fade-in-delay">
 				<h1>QuincySnow</h1>
-				<p data-i18n="home.intro">技术笔记与代码分享。</p>
+				<p class="home-tagline" data-i18n="home.intro">技术笔记与代码分享。</p>
+				<p class="home-bio" data-i18n="home.bio">
+					记录我在 Linux 桌面、Flatpak、开源工具和 AI 编程工具上的实践与踩坑，尽量写成可以直接照做、以后自己也看得懂的笔记。
+				</p>
+				<div class="home-links">
+					<a href="https://github.com/QuincySnow" target="_blank" rel="noopener noreferrer" translate="no">GitHub</a>
+					<a href={withBase('/rss.xml')} translate="no">RSS</a>
+					<a href={withBase('/about')} data-i18n="nav.about">关于</a>
+				</div>
+			</section>
+			<section class="home-topics" aria-labelledby="home-topics-title">
+				<div class="section-head">
+					<h2 id="home-topics-title" data-i18n="home.topicsTitle">主题</h2>
+					<a href={withBase('/tags/')} data-i18n="home.allTopics">全部标签 →</a>
+				</div>
+				<ul class="topic-list">
+					{topTags.map((tag) => (
+						<li>
+							<a href={withBase('/tags/' + encodeURIComponent(tagSlug(tag)))} class="topic-chip">
+								{tag}
+							</a>
+						</li>
+					))}
+				</ul>
 			</section>
 			<h2 class="recent-title" data-i18n="home.recentTitle">最近文章</h2>
 			{
