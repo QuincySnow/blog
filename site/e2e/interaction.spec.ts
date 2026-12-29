@@ -75,4 +75,16 @@ describe('语言切换', () => {
 		expect(attr('html', 'lang')).toBe('zh-CN');
 		expect(next.url).toContain('lang=zh');
 	});
+
+	test('文章页切换语言会跳到对应语言版本', () => {
+		const start = open(
+			'/blog/posts/en/2026-12-28-flatpak-bazaar-flatseal-guide-en/?lang=en',
+		);
+		expect(start.url).toContain('/posts/en/');
+		const next = click('.lang-toggle');
+		expect(next.url).toMatch(
+			/\/blog\/posts\/zh\/2026-12-28-flatpak-bazaar-flatseal-guide\/?\?lang=zh$/,
+		);
+		expect(read('main h1')[0]?.values.text).toMatch(/Flatpak 怎么装/);
+	});
 });

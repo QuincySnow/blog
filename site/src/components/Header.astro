@@ -3,9 +3,11 @@ import { BASE_PATH, SITE_TITLE, withBase } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 import { i18n } from '../i18n';
 
-interface Props {}
+interface Props {
+	translationHref?: string;
+}
 
-const {} = Astro.props;
+const { translationHref } = Astro.props;
 ---
 
 <script is:inline>
@@ -90,7 +92,7 @@ const {} = Astro.props;
 	window.ensurePagefind = ensurePagefind;
 </script>
 
-	<script define:vars={{ i18n, basePath: BASE_PATH }}>
+	<script define:vars={{ i18n, basePath: BASE_PATH, translationHref }}>
 		var langParam = new URLSearchParams(window.location.search).get('lang');
 		var langExplicit = langParam === 'en' || langParam === 'zh';
 		function setLangInUrl(lang) {
@@ -346,7 +348,15 @@ const {} = Astro.props;
 			var langToggle = document.querySelector('.lang-toggle');
 			if (langToggle) {
 				langToggle.addEventListener('click', function () {
-					setLang(getLang() === 'zh' ? 'en' : 'zh', true);
+					var nextLang = getLang() === 'zh' ? 'en' : 'zh';
+					if (translationHref) {
+						localStorage.setItem('lang', nextLang);
+						var target = new URL(translationHref, window.location.origin);
+						if (langExplicit) target.searchParams.set('lang', nextLang);
+						window.location.href = target.pathname + target.search;
+						return;
+					}
+					setLang(nextLang, true);
 				});
 			}
 			var searchTrigger = document.getElementById('search-trigger');

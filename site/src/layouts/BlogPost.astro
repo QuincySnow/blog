@@ -17,9 +17,10 @@ type Props = Omit<CollectionEntry<'blog'>['data'], 'pubDate'> & {
 	pageType?: 'website' | 'article';
 	showDate?: boolean;
 	showToc?: boolean;
+	translationHref?: string;
 };
 
-const { title, description, pubDate, updatedDate, heroImage, tags, dataI18nTitle, lang: postLang, pagefindIgnore, ogImage, pageType = 'article', showDate = true, showToc = true } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags, dataI18nTitle, lang: postLang, pagefindIgnore, ogImage, pageType = 'article', showDate = true, showToc = true, translationHref } = Astro.props;
 const htmlLang = postLang === 'zh' ? 'zh-cn' : (postLang === 'en' ? 'en' : 'zh-cn');
 import { withBase } from '../consts';
 import { tagSlug } from '../utils/tagSlug';
@@ -482,7 +483,7 @@ import { tagSlug } from '../utils/tagSlug';
 	</head>
 
 	<body>
-		<Header />
+		<Header translationHref={translationHref} />
 		<main id="main" class="animate-fade-in">
 			<article>
 				<div class="hero-image">
