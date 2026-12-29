@@ -9,14 +9,17 @@ import Header from '../components/Header.astro';
 import { i18n } from '../i18n';
 import 'rehype-callouts/theme/github';
 
-type Props = CollectionEntry<'blog'>['data'] & {
+type Props = Omit<CollectionEntry<'blog'>['data'], 'pubDate'> & {
+	pubDate?: Date;
 	dataI18nTitle?: string;
 	pagefindIgnore?: boolean;
 	ogImage?: string;
 	pageType?: 'website' | 'article';
+	showDate?: boolean;
+	showToc?: boolean;
 };
 
-const { title, description, pubDate, updatedDate, heroImage, tags, dataI18nTitle, lang: postLang, pagefindIgnore, ogImage, pageType = 'article' } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, tags, dataI18nTitle, lang: postLang, pagefindIgnore, ogImage, pageType = 'article', showDate = true, showToc = true } = Astro.props;
 const htmlLang = postLang === 'zh' ? 'zh-cn' : (postLang === 'en' ? 'en' : 'zh-cn');
 import { withBase } from '../consts';
 import { tagSlug } from '../utils/tagSlug';
@@ -53,6 +56,7 @@ import { tagSlug } from '../utils/tagSlug';
 			}
 			.post-body {
 				display: flex;
+				justify-content: center;
 				gap: 2.25rem;
 				align-items: flex-start;
 				width: 100%;
@@ -219,9 +223,15 @@ import { tagSlug } from '../utils/tagSlug';
 				font-weight: 700;
 				color: rgb(var(--text-heading));
 			}
+			.prose-content .table-scroll {
+				max-width: 100%;
+				overflow-x: auto;
+				margin: 1.5em 0;
+				overscroll-behavior-x: contain;
+			}
 			.prose-content table {
 				width: 100%;
-				margin: 1.5em 0;
+				margin: 0;
 				border-collapse: collapse;
 				font-size: 0.95em;
 			}
@@ -491,16 +501,18 @@ import { tagSlug } from '../utils/tagSlug';
 					<div class="post-content">
 						<div class="prose">
 							<div class="title animate-fade-in-delay">
-								<div class="date">
-									<FormattedDate date={pubDate} />
-									{
-										updatedDate && (
-											<div class="last-updated-on">
-												<span data-i18n="post.lastUpdated">更新于</span> <FormattedDate date={updatedDate} />
-											</div>
-										)
-									}
-								</div>
+								{showDate && pubDate && (
+									<div class="date">
+										<FormattedDate date={pubDate} />
+										{
+											updatedDate && (
+												<div class="last-updated-on">
+													<span data-i18n="post.lastUpdated">更新于</span> <FormattedDate date={updatedDate} />
+												</div>
+											)
+										}
+									</div>
+								)}
 								<h1 data-i18n={dataI18nTitle}>{title}</h1>
 								{tags && tags.length > 0 && (
 									<div class="tags" data-pagefind-ignore>
@@ -516,10 +528,12 @@ import { tagSlug } from '../utils/tagSlug';
 							</div>
 						</div>
 					</div>
-					<aside class="toc-sidebar" aria-label="Table of contents">
-						<h2 class="toc-title" data-i18n="post.tocTitle">文章目录</h2>
-						<nav class="toc-nav" id="toc-nav"></nav>
-					</aside>
+					{showToc && (
+						<aside class="toc-sidebar" aria-label="Table of contents">
+							<h2 class="toc-title" data-i18n="post.tocTitle">文章目录</h2>
+							<nav class="toc-nav" id="toc-nav"></nav>
+						</aside>
+					)}
 				</div>
 			</article>
 		</main>
@@ -625,7 +639,8 @@ import { tagSlug } from '../utils/tagSlug';
 					var idToLink = {};
 					var usedIds = {};
 					headings.forEach(function (h) {
-						var baseId = h.id || slugify(h.textContent);
+						var headingText = (h.innerText || h.textContent).trim();
+						var baseId = h.id || slugify(headingText);
 						var id = baseId;
 						var n = 0;
 						while (usedIds[id]) { n++; id = baseId + '-' + n; }
@@ -635,7 +650,7 @@ import { tagSlug } from '../utils/tagSlug';
 						li.className = 'toc-' + h.tagName.toLowerCase();
 						var a = document.createElement('a');
 						a.href = '#' + id;
-						a.textContent = h.textContent.trim();
+						a.textContent = headingText;
 						a.setAttribute('data-toc-id', id);
 						li.appendChild(a);
 						ul.appendChild(li);

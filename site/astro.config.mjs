@@ -9,6 +9,27 @@ import { defineConfig } from 'astro/config';
 import rehypeCallouts from 'rehype-callouts';
 import rehypeExternalLinks from 'rehype-external-links';
 
+function rehypeTableWrapper() {
+	return (tree) => {
+		const walk = (node) => {
+			if (!node.children) return;
+			node.children = node.children.map((child) => {
+				if (child.type === 'element' && child.tagName === 'table') {
+					return {
+						type: 'element',
+						tagName: 'div',
+						properties: { className: ['table-scroll'] },
+						children: [child],
+					};
+				}
+				walk(child);
+				return child;
+			});
+		};
+		walk(tree);
+	};
+}
+
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://quincysnow.github.io',
@@ -20,6 +41,7 @@ export default defineConfig({
 			rehypePlugins: [
 				rehypeCallouts,
 				[rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }],
+				rehypeTableWrapper,
 			],
 		}),
 	},

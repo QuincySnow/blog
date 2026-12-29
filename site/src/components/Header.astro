@@ -28,7 +28,7 @@ const {} = Astro.props;
 				<span class="theme-icon-light" aria-hidden="true">☀</span>
 				<span class="theme-icon-dark" aria-hidden="true">🌙</span>
 			</button>
-			<button type="button" class="icon-btn lang-toggle transition-colors duration-200" aria-label="中文" title="中文" data-lang="zh">
+			<button type="button" class="icon-btn lang-toggle transition-colors duration-200" aria-label="切换语言" title="切换语言" data-lang="zh">
 				<svg class="icon lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
 			</button>
 		</div>
@@ -115,8 +115,8 @@ const {} = Astro.props;
 			var langBtn = document.querySelector('.lang-toggle');
 			if (langBtn) {
 				langBtn.setAttribute('data-lang', lang);
-				langBtn.setAttribute('aria-label', lang === 'zh' ? i18n.zh.lang.zh : i18n.en.lang.en);
-				langBtn.setAttribute('title', lang === 'zh' ? i18n.zh.lang.zh : i18n.en.lang.en);
+				langBtn.setAttribute('aria-label', i18n[lang].lang.aria);
+				langBtn.setAttribute('title', i18n[lang].lang.aria);
 			}
 			var searchBtn = document.querySelector('.search-btn');
 			if (searchBtn) {
@@ -439,6 +439,45 @@ const {} = Astro.props;
 	}
 	[data-theme="dark"] .theme-icon-dark {
 		display: inline;
+	}
+	@media (max-width: 680px) {
+		header {
+			padding: 0 0.75em;
+		}
+		nav {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 0.3rem 0.75rem;
+			padding-top: 0.35rem;
+		}
+		nav > h2 {
+			grid-column: 1;
+			grid-row: 1;
+			min-width: 0;
+		}
+		nav > h2 a {
+			display: block;
+			padding: 0.35em 0.5em;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.header-actions {
+			grid-column: 2;
+			grid-row: 1;
+			justify-self: end;
+		}
+		.internal-links {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			display: flex;
+			flex-wrap: wrap;
+			margin: 0 -0.5em;
+		}
+		.internal-links a {
+			padding: 0.45em 0.5em;
+		}
 	}
 </style>
 <style is:global>
