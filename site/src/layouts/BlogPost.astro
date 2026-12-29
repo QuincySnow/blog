@@ -509,6 +509,14 @@ import { tagSlug } from '../utils/tagSlug';
 				color: inherit;
 				padding: 0;
 			}
+			/* Shiki github-dark 注释色 #6a737d 在 #24292e 上仅 3.05:1，提亮到 AA 以上 */
+			.prose .code-block-outer pre span[style*="color:#6a737d" i] {
+				color: #8b949e !important;
+			}
+			/* 浅色主题 --accent 在深色代码块上焦点环对比不足，统一用浅色 */
+			.prose .code-copy-btn:focus-visible {
+				outline-color: #fff;
+			}
 			@keyframes copy-pulse {
 				0% { transform: scale(1); }
 				50% { transform: scale(1.12); }
