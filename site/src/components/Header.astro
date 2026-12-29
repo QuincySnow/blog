@@ -9,7 +9,7 @@ const {} = Astro.props;
 ---
 
 <script is:inline>
-	(function(){var e=document.documentElement;if(e.hasAttribute('data-lang-locked'))return;var l=localStorage.getItem('lang');if(l!=='en'&&l!=='zh'){var n=(navigator.languages&&navigator.languages[0])||navigator.language||'';l=/^zh/i.test(n)?'zh':(/^en/i.test(n)?'en':'zh')}e.lang=l==='zh'?'zh-CN':'en'})();
+	(function(){var e=document.documentElement;if(e.hasAttribute('data-lang-locked'))return;var q=new URLSearchParams(location.search).get('lang');var l=(q==='en'||q==='zh')?q:localStorage.getItem('lang');if(q==='en'||q==='zh')localStorage.setItem('lang',q);if(l!=='en'&&l!=='zh'){var n=(navigator.languages&&navigator.languages[0])||navigator.language||'';l=/^zh/i.test(n)?'zh':(/^en/i.test(n)?'en':'zh')}e.lang=l==='zh'?'zh-CN':'en'})();
 </script>
 <a class="skip-link" href="#main" data-i18n="nav.skip">跳转到主要内容</a>
 <header>
@@ -91,6 +91,27 @@ const {} = Astro.props;
 </script>
 
 	<script define:vars={{ i18n, basePath: BASE_PATH }}>
+		var langParam = new URLSearchParams(window.location.search).get('lang');
+		var langExplicit = langParam === 'en' || langParam === 'zh';
+		function setLangInUrl(lang) {
+			try {
+				var url = new URL(window.location.href);
+				url.searchParams.set('lang', lang);
+				history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+			} catch (e) {}
+		}
+		function syncLangLinks(lang) {
+			document.querySelectorAll('a[href]').forEach(function (a) {
+				var href = a.getAttribute('href');
+				if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|javascript:)/i.test(href)) return;
+				try {
+					var url = new URL(href, window.location.href);
+					if (url.origin !== window.location.origin) return;
+					url.searchParams.set('lang', lang);
+					a.setAttribute('href', url.pathname + url.search + url.hash);
+				} catch (e) {}
+			});
+		}
 		function getTheme() {
 			return document.documentElement.getAttribute('data-theme') || 'light';
 		}
@@ -127,6 +148,7 @@ const {} = Astro.props;
 			if (!locked) {
 				root.lang = lang === 'zh' ? 'zh-CN' : 'en';
 			}
+			if (fromUser && !locked) langExplicit = true;
 			var langBtn = document.querySelector('.lang-toggle');
 			if (langBtn) {
 				langBtn.setAttribute('data-lang', lang);
@@ -189,6 +211,10 @@ const {} = Astro.props;
 			else if (path === '/posts') document.title = i18n[lang].posts.documentTitle;
 			else if (path === '/about') document.title = i18n[lang].about.documentTitle;
 			formatAllDates(lang);
+			if (langExplicit && (!locked || !fromUser)) {
+				setLangInUrl(lang);
+				syncLangLinks(lang);
+			}
 		}
 		function formatAllDates(lang) {
 			document.querySelectorAll('time[data-iso-date]').forEach(function (el) {
@@ -284,6 +310,7 @@ const {} = Astro.props;
 					if (search.results.length > 12) html += '<p class="search-overlay-more">' + (search.results.length - 12) + ' ' + escapeHtml(i18n[currentLang].search.moreResults) + '</p>';
 					resultsEl.innerHTML = html;
 					resultsEl.style.display = 'block';
+					if (langExplicit) syncLangLinks(currentLang);
 				});
 			}).catch(function() {
 				resultsEl.innerHTML = '<p class="search-overlay-no-results">' + escapeHtml(i18n[currentLang].search.noResults) + '</p>';

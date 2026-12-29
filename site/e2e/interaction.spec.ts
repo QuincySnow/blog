@@ -62,4 +62,17 @@ describe('语言切换', () => {
 			true,
 		);
 	});
+
+	test('?lang=en 深連結套用英文並在切換後更新網址', () => {
+		const initial = open('/blog/?lang=en');
+		expect(initial.url).toContain('lang=en');
+		expect(attr('html', 'lang')).toBe('en');
+		const links = read('nav .internal-links a').map((item) =>
+			String(item.values.text ?? '').trim(),
+		);
+		expect(links).toContain('Home');
+		const next = click('.lang-toggle');
+		expect(attr('html', 'lang')).toBe('zh-CN');
+		expect(next.url).toContain('lang=zh');
+	});
 });
