@@ -79,7 +79,7 @@ const tags = Array.from(tagCount.entries())
 		<Header />
 		<main id="main" class="list-main animate-fade-in">
 			<h1 class="tags-page-title" data-i18n="tags.title">标签</h1>
-			<ul class="tags-list animate-stagger-children">
+			<ul class="tags-list">
 				{tags.map(({ name, count }) => (
 					<li>
 						<a href={withBase('/tags/' + encodeURIComponent(tagSlug(name)))} class="transition-colors duration-200">
