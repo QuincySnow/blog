@@ -50,7 +50,7 @@ description: Conventions and structure for this Astro 7 blog (QuincySnow). Use w
 
 - **Astro 7**（`^7.5.0`）+ `@astrojs/mdx` 8 + `@astrojs/sitemap` 3 + `@astrojs/rss` 4，构建用 Vite 8。
 - 样式：Tailwind CSS 4（`@tailwindcss/vite` 插件）+ daisyUI 5，没有 `tailwind.config.*`，主题配置在 `site/src/styles/global.css`。
-- 测试：Vitest 5（`src/*.test.ts`）+ BrowserSkill CLI（`site/e2e/*.spec.ts`）。
+- 测试：Vitest 5（`src/*.test.ts`）+ Playwright 1.66（headless Chromium，`site/e2e/*.spec.ts`）。
 - **Markdown 处理器是 unified**，不是 v7 默认的 Sätteri：因为文章依赖 `rehype-callouts` 和 `rehype-external-links`。配置在 `astro.config.mjs` 的 `markdown.processor: unified({ rehypePlugins: [...] })`，改插件时必须沿用这个结构。
 - `compressHTML: true` 是刻意保留的 v6 行为（v7 默认 `'jsx'` 会吞掉行内元素之间的空格）。
 - 升级 Astro 大版本前先看 https://docs.astro.build/en/guides/upgrade-to/ 的对应迁移指南；v7 的 Rust 编译器对未闭合标签零容忍。
@@ -165,15 +165,15 @@ description: Conventions and structure for this Astro 7 blog (QuincySnow). Use w
 
 ```bash
 cd site
-bun run build      # 288 页左右，exit 0，无 [ERROR]
-bun run test       # vitest，20 个用例
-bun run test:e2e   # BrowserSkill，19 个用例
+bun run build      # 314 页左右，exit 0，无 [ERROR]
+bun run test       # vitest，22 个用例
+bun run test:e2e   # Playwright headless Chromium，21 个用例
 ```
 
-- `bun run test:e2e` 会按需启动 `astro preview --port 4323`，用 `bsk` CLI 驱动本机已连接扩展的浏览器跑 `site/e2e/`，最后关闭测试启动的 preview。用例需要浏览器打开且 BrowserSkill 扩展已连接。
-- e2e 里的 URL 是 `E2E_BASE_URL + 路径`：默认 `http://localhost:4323/blog`，所以用例里写 `/blog/posts`。
+- `bun run test:e2e` 由 `playwright.config.ts` 按需启动 `astro preview --port 4323`，用 headless Chromium 跑 `site/e2e/`，不需要打开前台浏览器或连接 BrowserSkill。升级 Playwright 后若浏览器版本不匹配，执行 `bunx playwright install chromium`。
+- Playwright 的 `baseURL` 是 `http://localhost:4323`，所以用例里直接写 `/blog/posts` 等带 base 的完整路径。
 - 构建日志里出现 `[Shiki] The language "xxx" doesn't exist` 说明代码块语言写错了（如 `conf` 应写 `ini`），改掉，不要留着 fallback。
-- `.tmp/` 是本机 bun 运行时的临时目录，已 gitignore；不要提交里面的可执行文件。
+- `.tmp/` 是本机 Playwright / bun 运行时的临时目录，已 gitignore；不要提交里面的可执行文件。
 
 ## 关于页与开源作品集
 

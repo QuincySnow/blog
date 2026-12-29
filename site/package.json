@@ -13,8 +13,8 @@
     "astro": "astro",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "bun scripts/run-e2e.mjs",
-    "test:e2e:run": "vitest run --config vitest.e2e.config.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "og": "bun scripts/generate-og.mjs",
     "lighthouse": "bunx lighthouse http://localhost:4321/blog --output=html --output-path=./lighthouse-report.html --view"
   },
@@ -31,6 +31,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
     "tailwindcss": "^4.3.5",
