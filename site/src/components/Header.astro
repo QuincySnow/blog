@@ -9,11 +9,12 @@ const {} = Astro.props;
 ---
 
 <script is:inline>
-	(function(){ var l = localStorage.getItem('lang'); if (l === 'en' || l === 'zh') document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en'; })();
+	(function(){var e=document.documentElement;if(e.hasAttribute('data-lang-locked'))return;var l=localStorage.getItem('lang');if(l!=='en'&&l!=='zh'){var n=(navigator.languages&&navigator.languages[0])||navigator.language||'';l=/^zh/i.test(n)?'zh':(/^en/i.test(n)?'en':'zh')}e.lang=l==='zh'?'zh-CN':'en'})();
 </script>
+<a class="skip-link" href="#main" data-i18n="nav.skip">跳转到主要内容</a>
 <header>
 	<nav>
-		<h2><a href={withBase('/')} class="transition-colors duration-200">{SITE_TITLE}</a></h2>
+		<div class="site-title"><a href={withBase('/')} class="transition-colors duration-200">{SITE_TITLE}</a></div>
 		<div class="internal-links">
 			<HeaderLink href="/" data-i18n="nav.home">Home</HeaderLink>
 			<HeaderLink href="/posts" data-i18n="nav.posts">Articles</HeaderLink>
@@ -24,7 +25,7 @@ const {} = Astro.props;
 			<button type="button" class="icon-btn search-btn transition-colors duration-200" id="search-trigger" aria-label="搜索" title="搜索" aria-haspopup="dialog" aria-controls="search-overlay" aria-expanded="false">
 				<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
 			</button>
-			<button type="button" class="icon-btn theme-toggle transition-colors duration-200" aria-label="Toggle theme" title="Toggle theme">
+			<button type="button" class="icon-btn theme-toggle transition-colors duration-200" aria-label="切换浅色/深色主题" title="切换浅色/深色主题">
 				<span class="theme-icon-light" aria-hidden="true">☀</span>
 				<span class="theme-icon-dark" aria-hidden="true">🌙</span>
 			</button>
@@ -43,6 +44,8 @@ const {} = Astro.props;
 			<input
 				id="search-overlay-input"
 				type="search"
+				name="q"
+				spellcheck="false"
 				autocomplete="off"
 				data-i18n-placeholder="search.placeholder"
 				placeholder="按标题、标签搜索…"
@@ -98,6 +101,8 @@ const {} = Astro.props;
 		function setTheme(theme, fromUser) {
 			document.documentElement.setAttribute('data-theme', theme);
 			if (fromUser) localStorage.setItem('theme', theme);
+			var meta = document.querySelector('meta[name="theme-color"]');
+			if (meta) meta.setAttribute('content', theme === 'dark' ? '#16181d' : '#ffffff');
 			document.querySelectorAll('.theme-icon-light').forEach(function (el) {
 				el.style.display = theme === 'light' ? 'inline' : 'none';
 			});
@@ -106,12 +111,22 @@ const {} = Astro.props;
 			});
 		}
 		function getLang() {
+			var root = document.documentElement;
+			if (root.hasAttribute('data-lang-locked')) {
+				return (root.lang || '').toLowerCase().indexOf('en') === 0 ? 'en' : 'zh';
+			}
 			var s = localStorage.getItem('lang');
-			return (s === 'en' || s === 'zh') ? s : 'zh';
+			if (s === 'en' || s === 'zh') return s;
+			var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+			return /^en/i.test(n) ? 'en' : 'zh';
 		}
-		function setLang(lang) {
-			localStorage.setItem('lang', lang);
-			document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+		function setLang(lang, fromUser) {
+			var root = document.documentElement;
+			var locked = root.hasAttribute('data-lang-locked');
+			if (fromUser) localStorage.setItem('lang', lang);
+			if (!locked) {
+				root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+			}
 			var langBtn = document.querySelector('.lang-toggle');
 			if (langBtn) {
 				langBtn.setAttribute('data-lang', lang);
@@ -142,6 +157,17 @@ const {} = Astro.props;
 				for (var i = 0; i < parts.length && obj; i++) obj = obj[parts[i]];
 				if (obj != null) el.textContent = obj;
 			});
+			document.querySelectorAll('[data-i18n-plural]').forEach(function (el) {
+				var key = el.getAttribute('data-i18n-plural');
+				var parts = key.split('.');
+				var obj = i18n[lang];
+				for (var i = 0; i < parts.length && obj; i++) obj = obj[parts[i]];
+				if (obj && typeof obj === 'object') {
+					var count = parseInt(el.getAttribute('data-count') || '0', 10);
+					var form = new Intl.PluralRules(i18n[lang].dateLocale).select(count);
+					el.textContent = obj[form] || obj.other || '';
+				}
+			});
 			document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
 				var key = el.getAttribute('data-i18n-placeholder');
 				var parts = key.split('.');
@@ -149,20 +175,29 @@ const {} = Astro.props;
 				for (var i = 0; i < parts.length && obj; i++) obj = obj[parts[i]];
 				if (obj != null) el.placeholder = obj;
 			});
+			document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+				var key = el.getAttribute('data-i18n-aria');
+				var parts = key.split('.');
+				var obj = i18n[lang];
+				for (var i = 0; i < parts.length && obj; i++) obj = obj[parts[i]];
+				if (obj != null) el.setAttribute('aria-label', obj);
+			});
 			var pathname = window.location.pathname || '/';
 			var path = (basePath ? pathname.replace(new RegExp('^' + basePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), '') : pathname).replace(/\/$/, '') || '/';
-			if (path === '/tags') document.title = i18n[lang].tags.documentTitle;
+			if (path === '/') document.title = i18n[lang].site.title;
+			else if (path === '/tags') document.title = i18n[lang].tags.documentTitle;
 			else if (path === '/posts') document.title = i18n[lang].posts.documentTitle;
 			else if (path === '/about') document.title = i18n[lang].about.documentTitle;
-			else document.title = i18n[lang].site.title;
 			formatAllDates(lang);
 		}
 		function formatAllDates(lang) {
-			var locale = i18n[lang] && i18n[lang].dateLocale ? i18n[lang].dateLocale : (lang === 'zh' ? 'zh-CN' : 'en-US');
-			var opts = { year: 'numeric', month: 'short', day: 'numeric' };
 			document.querySelectorAll('time[data-iso-date]').forEach(function (el) {
 				var iso = el.getAttribute('data-iso-date');
-				if (iso) el.textContent = new Date(iso).toLocaleDateString(locale, opts);
+				if (!iso) return;
+				var dateLang = el.getAttribute('data-date-lang') || lang;
+				var locale = (i18n[dateLang] && i18n[dateLang].dateLocale) || i18n[lang].dateLocale;
+				var opts = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' };
+				el.textContent = new Date(iso).toLocaleDateString(locale, opts);
 			});
 		}
 		var searchReturnFocus = null;
@@ -218,13 +253,13 @@ const {} = Astro.props;
 			var q = (input.value || '').trim();
 			if (!q) { resultsEl.style.display = 'none'; return; }
 			if (!window.pagefind) {
-				resultsEl.innerHTML = '<p class="search-overlay-loading">Loading search...</p>';
+				resultsEl.innerHTML = '<p class="search-overlay-loading">' + escapeHtml(i18n[currentLang].search.loading) + '</p>';
 				resultsEl.style.display = 'block';
 				ensurePagefind().then(function() {
 					runSearchOverlay();
 				}).catch(function(e) {
 					console.error('Pagefind load failed:', e);
-					resultsEl.innerHTML = '<p class="search-overlay-no-results">Search unavailable</p>';
+					resultsEl.innerHTML = '<p class="search-overlay-no-results">' + escapeHtml(i18n[currentLang].search.unavailable) + '</p>';
 					resultsEl.style.display = 'block';
 				});
 				return;
@@ -240,25 +275,25 @@ const {} = Astro.props;
 				Promise.all(results.map(function(r) { return r.data(); })).then(function(dataList) {
 					var html = '<ul class="search-overlay-list">';
 					dataList.forEach(function(item) {
-						var href = item.url || '#';
-						var title = item.meta?.title || item.title || '';
-						var excerpt = item.excerpt || '';
+						var href = escapeHtml(item.url || '#');
+						var title = escapeHtml(item.meta?.title || item.title || '');
+						var excerpt = escapeHtml(item.excerpt || '').replace(/&lt;(\/?)mark&gt;/g, '<$1mark>');
 						html += '<li><a href="' + href + '"><span class="search-overlay-result-title">' + title + '</span><span class="search-overlay-result-excerpt">' + excerpt + '</span></a></li>';
 					});
 					html += '</ul>';
-					if (search.results.length > 12) html += '<p class="search-overlay-more">' + (search.results.length - 12) + ' ' + i18n[currentLang].search.moreResults + '</p>';
+					if (search.results.length > 12) html += '<p class="search-overlay-more">' + (search.results.length - 12) + ' ' + escapeHtml(i18n[currentLang].search.moreResults) + '</p>';
 					resultsEl.innerHTML = html;
 					resultsEl.style.display = 'block';
 				});
 			}).catch(function() {
-				resultsEl.innerHTML = '<p class="search-overlay-no-results">' + i18n[currentLang].search.noResults + '</p>';
+				resultsEl.innerHTML = '<p class="search-overlay-no-results">' + escapeHtml(i18n[currentLang].search.noResults) + '</p>';
 				resultsEl.style.display = 'block';
 			});
 		}
 		function escapeHtml(s) {
-			var div = document.createElement('div');
-			div.textContent = s;
-			return div.innerHTML;
+			return String(s).replace(/[&<>"']/g, function (c) {
+				return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+			});
 		}
 		document.addEventListener('DOMContentLoaded', function () {
 			var stored = getStoredTheme();
@@ -284,7 +319,7 @@ const {} = Astro.props;
 			var langToggle = document.querySelector('.lang-toggle');
 			if (langToggle) {
 				langToggle.addEventListener('click', function () {
-					setLang(getLang() === 'zh' ? 'en' : 'zh');
+					setLang(getLang() === 'zh' ? 'en' : 'zh', true);
 				});
 			}
 			var searchTrigger = document.getElementById('search-trigger');
@@ -327,12 +362,32 @@ const {} = Astro.props;
 	[data-theme="dark"] header {
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 	}
+	.skip-link {
+		position: absolute;
+		top: -4rem;
+		left: 0.75rem;
+		z-index: 10000;
+		padding: 0.5rem 0.75rem;
+		background: rgb(var(--bg));
+		color: var(--accent);
+		border: 1px solid rgb(var(--border));
+		border-radius: var(--radius-sm);
+		text-decoration: none;
+		transition: top 0.15s var(--ease-out);
+	}
+	.skip-link:focus {
+		top: 0.75rem;
+	}
 	h2 {
 		margin: 0;
 		font-size: 1em;
 	}
-	h2 a,
-	h2 a.active {
+	.site-title {
+		margin: 0;
+		font-size: 1em;
+	}
+	.site-title a,
+	.site-title a.active {
 		text-decoration: none;
 		color: rgb(var(--text-heading));
 		transition: color var(--duration-normal) var(--ease-out);
@@ -369,7 +424,7 @@ const {} = Astro.props;
 	}
 	/* 统一右上角按钮/链接：同一高度 36px、垂直居中，且不受 nav a 的 padding 影响 */
 	.header-actions {
-		--header-btn-height: 36px;
+		--header-btn-height: 44px;
 	}
 	.header-actions .icon-btn,
 	.header-actions .search-btn,
@@ -451,12 +506,12 @@ const {} = Astro.props;
 			gap: 0.3rem 0.75rem;
 			padding-top: 0.35rem;
 		}
-		nav > h2 {
+		nav > .site-title {
 			grid-column: 1;
 			grid-row: 1;
 			min-width: 0;
 		}
-		nav > h2 a {
+		nav > .site-title a {
 			display: block;
 			padding: 0.35em 0.5em;
 			white-space: nowrap;
@@ -522,7 +577,7 @@ const {} = Astro.props;
 		display: flex;
 		flex-direction: column;
 		padding: 1.5rem;
-		background: rgba(255, 255, 255, 0.75);
+		background: rgb(var(--bg));
 		backdrop-filter: blur(20px);
 		-webkit-backdrop-filter: blur(20px);
 		border-radius: 16px;
@@ -536,7 +591,7 @@ const {} = Astro.props;
 		opacity: 1;
 	}
 	[data-theme="dark"] .search-overlay-box {
-		background: rgba(30, 32, 40, 0.85);
+		background: rgb(var(--bg));
 		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -573,7 +628,7 @@ const {} = Astro.props;
 	.search-overlay-input::placeholder {
 		color: rgb(var(--gray));
 	}
-	.search-overlay-input:focus {
+	.search-overlay-input:focus-visible {
 		border-color: var(--accent);
 		box-shadow: 0 0 0 3px rgba(35, 55, 255, 0.2);
 	}
@@ -629,6 +684,7 @@ const {} = Astro.props;
 		margin-top: 1rem;
 		max-height: 50vh;
 		overflow-y: auto;
+		overscroll-behavior: contain;
 		display: none;
 	}
 	.search-overlay-list {

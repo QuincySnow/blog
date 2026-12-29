@@ -8,10 +8,12 @@ export const i18n = {
 			tags: 'Tags',
 			about: 'About',
 			search: 'Search',
+			skip: 'Skip to content',
 		},
 		posts: {
 			documentTitle: 'Articles - QuincySnow',
 			description: 'All posts',
+			listLabel: 'Article list',
 		},
 		theme: {
 			light: 'Light',
@@ -32,6 +34,8 @@ export const i18n = {
 			title: 'Search',
 			label: 'Search posts',
 			placeholder: 'Search by title or tags…',
+			loading: 'Loading…',
+			unavailable: 'Search unavailable',
 			noResults: 'No matching posts.',
 			moreResults: 'more…',
 			close: 'Close search',
@@ -45,7 +49,7 @@ export const i18n = {
 			documentTitle: 'Tags - QuincySnow',
 			moreResults: 'more…',
 			back: '← All tags',
-			postCountSuffix: 'post(s)',
+			postCount: { one: 'post', other: 'posts' },
 		},
 		about: {
 			title: 'About',
@@ -67,10 +71,12 @@ export const i18n = {
 		post: {
 			lastUpdated: 'Last updated on',
 			tocTitle: 'Table of contents',
+			zoomImage: 'Zoom image',
 		},
 		code: {
 			copy: 'Copy',
 			copied: 'Copied!',
+			copyFailed: 'Copy failed',
 		},
 		footer: {
 			copyright: 'License:',
@@ -87,10 +93,12 @@ export const i18n = {
 			tags: '标签',
 			about: '关于',
 			search: '搜索',
+			skip: '跳转到主要内容',
 		},
 		posts: {
 			documentTitle: '文章 - QuincySnow',
 			description: '全部文章',
+			listLabel: '文章列表',
 		},
 		theme: {
 			light: '浅色',
@@ -111,6 +119,8 @@ export const i18n = {
 			title: '搜索',
 			label: '搜索文章',
 			placeholder: '按标题、标签搜索…',
+			loading: '加载中…',
+			unavailable: '搜索暂不可用',
 			noResults: '没有匹配的文章',
 			moreResults: '篇更多…',
 			close: '关闭搜索',
@@ -124,7 +134,7 @@ export const i18n = {
 			documentTitle: '标签 - QuincySnow',
 			moreResults: '篇更多…',
 			back: '← 全部标签',
-			postCountSuffix: '篇文章',
+			postCount: { one: '篇文章', other: '篇文章' },
 		},
 		about: {
 			title: '关于',
@@ -146,10 +156,12 @@ export const i18n = {
 		post: {
 			lastUpdated: '更新于',
 			tocTitle: '文章目录',
+			zoomImage: '放大图片',
 		},
 		code: {
 			copy: '复制',
 			copied: '已复制!',
+			copyFailed: '复制失败',
 		},
 		footer: {
 			copyright: '许可协议：',
@@ -166,7 +178,12 @@ export const DEFAULT_LANG: Lang = 'zh';
 export function getStoredLang(): Lang {
 	if (typeof window === 'undefined') return DEFAULT_LANG;
 	const s = localStorage.getItem('lang');
-	return s === 'en' || s === 'zh' ? s : DEFAULT_LANG;
+	if (s === 'en' || s === 'zh') return s;
+	const nav = (window as Window).navigator;
+	const first = String((nav && (nav.languages?.[0] || nav.language)) || '').toLowerCase();
+	if (first.startsWith('zh')) return 'zh';
+	if (first.startsWith('en')) return 'en';
+	return DEFAULT_LANG;
 }
 
 export function setStoredLang(lang: Lang): void {

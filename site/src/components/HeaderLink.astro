@@ -16,7 +16,7 @@ const isActive =
 	(href === '/about' && pathname === '/about');
 ---
 
-<a href={withBase(href)} class:list={[className, 'transition-colors duration-200', { active: isActive }]} {...props}>
+<a href={withBase(href)} class:list={[className, 'transition-colors duration-200', { active: isActive }]} aria-current={isActive ? 'page' : undefined} {...props}>
 	<slot />
 </a>
 <style>

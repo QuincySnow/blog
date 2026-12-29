@@ -30,6 +30,12 @@ describe('i18n', () => {
 		const zhKeys = Object.keys(i18n.zh).sort();
 		expect(enKeys).toEqual(zhKeys);
 	});
+
+	it('pluralizes tag post counts with Intl.PluralRules forms', () => {
+		expect(i18n.en.tags.postCount.one).toBe('post');
+		expect(i18n.en.tags.postCount.other).toBe('posts');
+		expect(i18n.zh.tags.postCount.other).toBe('篇文章');
+	});
 });
 
 describe('getStoredLang / setStoredLang', () => {
@@ -75,6 +81,19 @@ describe('getStoredLang / setStoredLang', () => {
 		expect(getStoredLang()).toBe(DEFAULT_LANG);
 		store.lang = '';
 		expect(getStoredLang()).toBe(DEFAULT_LANG);
+	});
+
+	it('detects English or Chinese from window.navigator.languages', () => {
+		(globalThis.window as unknown as { navigator: { languages: string[]; language: string } }).navigator = {
+			languages: ['en-US', 'zh-CN'],
+			language: 'en-US',
+		};
+		expect(getStoredLang()).toBe('en');
+		(globalThis.window as unknown as { navigator: { languages: string[]; language: string } }).navigator = {
+			languages: ['zh-CN'],
+			language: 'zh-CN',
+		};
+		expect(getStoredLang()).toBe('zh');
 	});
 
 	it('setStoredLang writes to localStorage', () => {

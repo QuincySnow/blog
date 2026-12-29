@@ -41,21 +41,27 @@ const ogLocale = lang === 'en' ? 'en_US' : 'zh_CN';
 const showModified =
 	type === 'article' && modifiedTime && (!publishedTime || modifiedTime.getTime() !== publishedTime.getTime());
 
-const criticalCSS = `:root{--font-src-regular:url("${fontRegular}");--font-src-bold:url("${fontBold}");}:root{--accent:#2337ff;--on-accent:#fff;--bg:255, 255, 255;--text:34, 41, 57;--text-heading:15, 18, 25;--border:229, 233, 240}[data-theme="dark"]{--accent:#8b9bff;--on-accent:#11131a;--bg:22, 24, 29;--text:200, 204, 214;--text-heading:230, 232, 238;--border:55, 60, 72}body{display:flex;flex-direction:column;min-height:100vh;font-family:"Atkinson",sans-serif;margin:0;padding:0;background-color:rgb(var(--bg));color:rgb(var(--text))}main{flex:1 0 auto;width:720px;max-width:calc(100% - 3rem);margin:0 auto;padding:2rem 1.5rem 1.5rem}`;
+const criticalCSS = `:root{color-scheme:light}:root{--font-src-regular:url("${fontRegular}");--font-src-bold:url("${fontBold}");}:root{--accent:#2337ff;--on-accent:#fff;--bg:255, 255, 255;--text:34, 41, 57;--text-heading:15, 18, 25;--border:229, 233, 240}[data-theme="dark"]{color-scheme:dark;--accent:#8b9bff;--on-accent:#11131a;--bg:22, 24, 29;--text:200, 204, 214;--text-heading:230, 232, 238;--border:55, 60, 72}body{display:flex;flex-direction:column;min-height:100vh;font-family:"Atkinson",sans-serif;margin:0;padding:0;background-color:rgb(var(--bg));color:rgb(var(--text))}main{flex:1 0 auto;width:720px;max-width:calc(100% - 3rem);margin:0 auto;padding:2rem 1.5rem 1.5rem}`;
 ---
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#ffffff" />
 <!-- 有首图时优先 preload 首图（博客列表 LCP），否则优先字体 -->
 {preloadImage && (
 	<link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
 )}
-<link rel="preload" href={withBase('/fonts/atkinson-regular.woff')} as="font" type="font/woff" crossorigin />
-<link rel="preload" href={withBase('/fonts/atkinson-bold.woff')} as="font" type="font/woff" crossorigin />
+{!preloadImage && (
+	<>
+		<link rel="preload" href={withBase('/fonts/atkinson-regular.woff')} as="font" type="font/woff" crossorigin />
+		<link rel="preload" href={withBase('/fonts/atkinson-bold.woff')} as="font" type="font/woff" crossorigin />
+	</>
+)}
 <style is:inline set:html={criticalCSS} />
 <script is:inline>
-	(function(){var e=document.documentElement,t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){var m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)");t=m&&m.matches?"dark":"light"}e.setAttribute("data-theme",t)})();
+	(function(){var e=document.documentElement,t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){var m=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)");t=m&&m.matches?"dark":"light"}e.setAttribute("data-theme",t);var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content",t==="dark"?"#16181d":"#ffffff")})();
 </script>
 <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 <link rel="icon" href={withBase('/favicon.ico')} />

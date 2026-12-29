@@ -77,7 +77,7 @@ const tags = Array.from(tagCount.entries())
 	</head>
 	<body>
 		<Header />
-		<main class="animate-fade-in">
+		<main id="main" class="animate-fade-in">
 			<h1 class="tags-page-title" data-i18n="tags.title">标签</h1>
 			<ul class="tags-list animate-stagger-children">
 				{tags.map(({ name, count }) => (

@@ -8,6 +8,7 @@
  */
 
 :root {
+	color-scheme: light;
 	--accent: #2337ff;
 	--accent-dark: #000d8a;
 	--on-accent: #ffffff;
@@ -39,6 +40,7 @@
 	--border: 229, 233, 240;
 }
 [data-theme="dark"] {
+	color-scheme: dark;
 	/* 链接/目录用更亮的蓝，深色底上达到 4.5:1；实心底色另用 --on-accent */
 	--accent: #8b9bff;
 	--accent-dark: #a9b6ff;
@@ -74,6 +76,8 @@ html {
 	scroll-behavior: smooth;
 	/* 预留滚动条空间，避免切换主题时滚动条显隐导致导航/内容右移 */
 	scrollbar-gutter: stable;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: rgba(35, 55, 255, 0.18);
 }
 body {
 	display: flex;
@@ -95,6 +99,25 @@ body {
 	html {
 		scroll-behavior: auto;
 	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+	.hover-lift:hover,
+	.hover-scale:hover,
+	.hover-pill:hover,
+	.hover-back:hover,
+	.icon-btn:hover,
+	.icon-btn:active,
+	.hover-scale:active,
+	.hover-pill:active,
+	.prose .code-block-outer:hover {
+		transform: none !important;
+	}
 }
 main {
 	flex: 1 0 auto;
@@ -115,6 +138,10 @@ h6 {
 	line-height: 1.2;
 	letter-spacing: -0.02em;
 	scroll-margin-top: 2rem;
+	text-wrap: balance;
+}
+p {
+	text-wrap: pretty;
 }
 h1 {
 	font-size: 3.052em;

@@ -3,18 +3,20 @@ import { DEFAULT_LANG, i18n } from '../i18n';
 
 interface Props {
 	date: Date;
+	lang?: 'zh' | 'en';
 }
 
-const { date } = Astro.props;
+const { date, lang = DEFAULT_LANG } = Astro.props;
 const iso = date.toISOString();
-const locale = i18n[DEFAULT_LANG].dateLocale;
+const locale = i18n[lang].dateLocale;
 const formatted = date.toLocaleDateString(locale, {
 	year: 'numeric',
 	month: 'short',
 	day: 'numeric',
+	timeZone: 'UTC',
 });
 ---
 
-<time datetime={iso} data-iso-date={iso}>
+<time datetime={iso} data-iso-date={iso} data-date-lang={lang}>
 	{formatted}
 </time>

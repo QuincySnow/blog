@@ -26,7 +26,7 @@ import { tagSlug } from '../utils/tagSlug';
 
 ---
 
-<html lang={htmlLang} data-pagefind-ignore={pagefindIgnore ? 'all' : undefined}>
+<html lang={htmlLang} data-lang-locked={pageType === 'article' ? 'true' : undefined} data-pagefind-ignore={pagefindIgnore ? 'all' : undefined}>
 	<head>
 		<BaseHead
 			title={title}
@@ -438,10 +438,10 @@ import { tagSlug } from '../utils/tagSlug';
 				100% { transform: scale(1); }
 			}
 			.prose .code-copy-btn {
-				width: 2rem;
-				height: 2rem;
-				min-width: 2rem;
-				min-height: 2rem;
+				width: 2.75rem;
+				height: 2.75rem;
+				min-width: 2.75rem;
+				min-height: 2.75rem;
 				padding: 0;
 				display: flex;
 				align-items: center;
@@ -483,7 +483,7 @@ import { tagSlug } from '../utils/tagSlug';
 
 	<body>
 		<Header />
-		<main class="animate-fade-in">
+		<main id="main" class="animate-fade-in">
 			<article>
 				<div class="hero-image">
 					{heroImage && (
@@ -491,7 +491,7 @@ import { tagSlug } from '../utils/tagSlug';
 							width={1020}
 							height={510}
 							src={heroImage}
-							alt=""
+							alt={title}
 							loading="eager"
 							fetchPriority="high"
 						/>
@@ -503,11 +503,11 @@ import { tagSlug } from '../utils/tagSlug';
 							<div class="title animate-fade-in-delay">
 								{showDate && pubDate && (
 									<div class="date">
-										<FormattedDate date={pubDate} />
+										<FormattedDate date={pubDate} lang={postLang ?? 'zh'} />
 										{
 											updatedDate && (
 												<div class="last-updated-on">
-													<span data-i18n="post.lastUpdated">更新于</span> <FormattedDate date={updatedDate} />
+													<span data-i18n="post.lastUpdated">更新于</span> <FormattedDate date={updatedDate} lang={postLang ?? 'zh'} />
 												</div>
 											)
 										}
@@ -529,7 +529,7 @@ import { tagSlug } from '../utils/tagSlug';
 						</div>
 					</div>
 					{showToc && (
-						<aside class="toc-sidebar" aria-label="Table of contents">
+						<aside class="toc-sidebar" aria-label={postLang === 'en' ? 'Table of contents' : '文章目录'}>
 							<h2 class="toc-title" data-i18n="post.tocTitle">文章目录</h2>
 							<nav class="toc-nav" id="toc-nav"></nav>
 						</aside>
@@ -538,9 +538,14 @@ import { tagSlug } from '../utils/tagSlug';
 			</article>
 		</main>
 		<Footer />
+		<div id="copy-status" class="sr-only" role="status" aria-live="polite"></div>
 		<script define:vars={{ i18n }}>
 			(function () {
 				function getLang() {
+					var root = document.documentElement;
+					if (root.hasAttribute('data-lang-locked')) {
+						return (root.lang || '').toLowerCase().indexOf('en') === 0 ? 'en' : 'zh';
+					}
 					var s = localStorage.getItem('lang');
 					return (s === 'en' || s === 'zh') ? s : 'zh';
 				}
@@ -581,6 +586,14 @@ import { tagSlug } from '../utils/tagSlug';
 				function run() {
 					var lang = getLang();
 					var copyText = i18n[lang].code.copy;
+					var copiedText = i18n[lang].code.copied;
+					var copyFailedText = i18n[lang].code.copyFailed;
+					var status = document.getElementById('copy-status');
+					function announce(message) {
+						if (!status) return;
+						status.textContent = '';
+						setTimeout(function () { status.textContent = message; }, 30);
+					}
 					document.querySelectorAll('.prose pre').forEach(function (pre) {
 						if (pre.closest('.code-block-outer')) return;
 						var code = pre.querySelector('code');
@@ -597,6 +610,7 @@ import { tagSlug } from '../utils/tagSlug';
 						btn.type = 'button';
 						btn.className = 'code-copy-btn';
 						btn.setAttribute('aria-label', copyText);
+						btn.setAttribute('title', copyText);
 						var span = document.createElement('span');
 						span.className = 'copy-char';
 						span.setAttribute('aria-hidden', 'true');
@@ -605,13 +619,24 @@ import { tagSlug } from '../utils/tagSlug';
 						btn.appendChild(makeSvgCopy());
 						btn.addEventListener('click', function () {
 							if (!text) return;
+							if (!navigator.clipboard || !navigator.clipboard.writeText) {
+								announce(copyFailedText);
+								return;
+							}
 							navigator.clipboard.writeText(text).then(function () {
 								btn.replaceChildren(makeSvgCheck());
 								btn.classList.add('copied');
+								btn.setAttribute('aria-label', copiedText);
+								btn.setAttribute('title', copiedText);
+								announce(copiedText);
 								setTimeout(function () {
 									btn.replaceChildren(span.cloneNode(true), makeSvgCopy());
 									btn.classList.remove('copied');
+									btn.setAttribute('aria-label', copyText);
+									btn.setAttribute('title', copyText);
 								}, 1500);
+							}).catch(function () {
+								announce(copyFailedText);
 							});
 						});
 						header.appendChild(langSpan);
@@ -669,40 +694,22 @@ import { tagSlug } from '../utils/tagSlug';
 							}
 						});
 					}
-					function updateActiveFromScroll() {
-						var topOffset = 120;
-						var current = null;
-						for (var i = headings.length - 1; i >= 0; i--) {
-							var h = headings[i];
-							if (h.getBoundingClientRect().top <= topOffset) {
-								current = h.id;
-								break;
+					if (headings[0] && idToLink[headings[0].id]) setActive(headings[0].id);
+					if (!('IntersectionObserver' in window)) return;
+					var visible = new Set();
+					var observer = new IntersectionObserver(function (entries) {
+						entries.forEach(function (entry) {
+							if (entry.isIntersecting) visible.add(entry.target);
+							else visible.delete(entry.target);
+						});
+						for (var i = 0; i < headings.length; i++) {
+							if (visible.has(headings[i])) {
+								setActive(headings[i].id);
+								return;
 							}
 						}
-						if (current && idToLink[current]) setActive(current);
-						else if (headings[0] && idToLink[headings[0].id]) setActive(headings[0].id);
-					}
-					// 节流：滚动中最多每 80ms 更新一次；并在滚动停止后 120ms 再更新一次，保证快速跳转后高亮正确
-					var lastRun = 0;
-					var scrollTimeout = null;
-					var throttleMs = 80;
-					var trailingMs = 120;
-					function onScroll() {
-						var now = Date.now();
-						if (now - lastRun >= throttleMs) {
-							lastRun = now;
-							updateActiveFromScroll();
-						}
-						if (scrollTimeout) clearTimeout(scrollTimeout);
-						scrollTimeout = setTimeout(function () {
-							scrollTimeout = null;
-							updateActiveFromScroll();
-						}, trailingMs);
-					}
-					window.addEventListener('scroll', onScroll, { passive: true });
-					requestAnimationFrame(function () {
-						requestAnimationFrame(updateActiveFromScroll);
-					});
+					}, { rootMargin: '-120px 0px -70% 0px', threshold: 0 });
+					headings.forEach(function (h) { observer.observe(h); });
 				}
 				function runAll() {
 					run();
@@ -717,12 +724,27 @@ import { tagSlug } from '../utils/tagSlug';
 		</script>
 		<script>
 			import mediumZoom from 'medium-zoom';
+			import { i18n } from '../i18n';
 
 			function initZoom() {
 				const isDark = document.documentElement.dataset.theme === 'dark';
 				mediumZoom('.prose-content img', {
 					background: isDark ? 'rgba(15, 18, 25, 0.92)' : 'rgba(255, 255, 255, 0.95)',
 					margin: 24,
+				});
+				const lang = document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'zh';
+				const zoomLabel = i18n[lang].post.zoomImage;
+				document.querySelectorAll('.prose-content img').forEach((img) => {
+					const alt = (img.getAttribute('alt') || '').trim();
+					img.setAttribute('tabindex', '0');
+					img.setAttribute('role', 'button');
+					img.setAttribute('aria-label', alt ? `${alt} — ${zoomLabel}` : zoomLabel);
+					img.addEventListener('keydown', (event) => {
+						if (event.key === 'Enter' || event.key === ' ') {
+							event.preventDefault();
+							img.click();
+						}
+					});
 				});
 			}
 

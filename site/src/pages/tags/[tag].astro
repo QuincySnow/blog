@@ -31,6 +31,10 @@ const tag = Astro.props.tag as string;
 const posts = allPosts
 	.filter((p) => !p.data.draft && (p.data.tags ?? []).includes(tag))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const postCounts = {
+	zh: posts.filter((p) => (p.data.lang ?? 'zh') === 'zh').length,
+	en: posts.filter((p) => p.data.lang === 'en').length,
+};
 
 
 const meta = i18n[DEFAULT_LANG].tags;
@@ -58,7 +62,7 @@ const titleSuffix = DEFAULT_LANG === 'zh' ? `标签：${tag}` : `Tag: ${tag}`;
 				padding: 0;
 				display: flex;
 				flex-direction: column;
-				gap: 2rem;
+				gap: 0.5rem;
 			}
 			.tag-posts-list li {
 				margin: 0;
@@ -67,7 +71,7 @@ const titleSuffix = DEFAULT_LANG === 'zh' ? `标签：${tag}` : `Tag: ${tag}`;
 			.tag-posts-list a {
 				display: block;
 				text-decoration: none;
-				padding: 1rem 0;
+				padding: 1.1rem 0;
 				border-bottom: 1px solid rgb(var(--border));
 				transition: color 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
 			}
@@ -113,11 +117,14 @@ const titleSuffix = DEFAULT_LANG === 'zh' ? `标签：${tag}` : `Tag: ${tag}`;
 	</head>
 	<body>
 		<Header />
-		<main class="animate-fade-in">
+		<main id="main" class="animate-fade-in">
 			<a href={withBase('/tags/')} class="back-link hover-back" data-i18n="tags.back">← 全部标签</a>
 			<h1 class="tag-page-title">{tag}</h1>
-			<p class="tag-page-meta">
-				{posts.length} <span data-i18n="tags.postCountSuffix">篇文章</span>
+			<p class="tag-page-meta post-lang-zh">
+				{postCounts.zh} <span data-i18n-plural="tags.postCount" data-count={postCounts.zh}>篇文章</span>
+			</p>
+			<p class="tag-page-meta post-lang-en">
+				{postCounts.en} <span data-i18n-plural="tags.postCount" data-count={postCounts.en}>篇文章</span>
 			</p>
 			{posts.length > 0 ? (
 				<ul class="tag-posts-list animate-stagger-children">
@@ -128,11 +135,11 @@ const titleSuffix = DEFAULT_LANG === 'zh' ? `标签：${tag}` : `Tag: ${tag}`;
 								<li class:list={['post-lang-' + postLang]} data-post-lang={postLang}>
 									<a href={withBase(`/posts/${post.id}/`)} class="hover-lift">
 										{post.data.heroImage && (
-											<Image width={640} height={320} src={post.data.heroImage} alt="" />
+											<Image width={640} height={320} src={post.data.heroImage} alt="" loading="lazy" />
 										)}
 										<h2 class="item-title">{post.data.title}</h2>
 										<p class="item-date">
-											<FormattedDate date={post.data.pubDate} />
+											<FormattedDate date={post.data.pubDate} lang={postLang} />
 										</p>
 									</a>
 								</li>

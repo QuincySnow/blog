@@ -34,7 +34,7 @@ const firstImageSrc = firstHero ? getImage({ src: firstHero, width: 720, height:
 				padding: 0;
 				display: flex;
 				flex-direction: column;
-				gap: 2.5rem;
+				gap: 0.5rem;
 			}
 			.blog-list li {
 				margin: 0;
@@ -43,7 +43,7 @@ const firstImageSrc = firstHero ? getImage({ src: firstHero, width: 720, height:
 			.blog-list a {
 				display: block;
 				text-decoration: none;
-				padding: 1.5rem 0;
+				padding: 1.1rem 0;
 				border-bottom: 1px solid rgb(var(--border));
 			}
 			.blog-list a:hover .title,
@@ -94,9 +94,9 @@ const firstImageSrc = firstHero ? getImage({ src: firstHero, width: 720, height:
 	</head>
 	<body>
 		<Header />
-		<main class="animate-fade-in">
+		<main id="main" class="animate-fade-in">
 			<h1 class="blog-page-title" data-i18n="nav.posts">博客</h1>
-			<section aria-label="Article list">
+			<section aria-label="文章列表" data-i18n-aria="posts.listLabel">
 				<ul class="blog-list animate-stagger-children">
 					{
 						posts.map((post, index) => {
@@ -118,7 +118,7 @@ const firstImageSrc = firstHero ? getImage({ src: firstHero, width: 720, height:
 									)}
 									<h2 class="title">{post.data.title}</h2>
 									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
+										<FormattedDate date={post.data.pubDate} lang={postLang} />
 									</p>
 									{post.data.tags && post.data.tags.length > 0 && (
 										<p class="tags">

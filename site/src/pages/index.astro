@@ -121,7 +121,7 @@ const recentByLang = {
 	</head>
 	<body class="home">
 		<Header />
-		<main class="animate-fade-in">
+		<main id="main" class="animate-fade-in">
 			<section class="home-intro animate-fade-in-delay">
 				<h1>QuincySnow</h1>
 				<p data-i18n="home.intro">技术笔记与代码分享。</p>
@@ -134,7 +134,7 @@ const recentByLang = {
 							<li>
 								<a href={withBase(`/posts/${post.id}/`)}>
 									<span class="post-date">
-										<FormattedDate date={post.data.pubDate} />
+										<FormattedDate date={post.data.pubDate} lang={lang} />
 									</span>
 									<h3 class="post-title">{post.data.title}</h3>
 									<span class="post-desc">{post.data.description}</span>
