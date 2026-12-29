@@ -4,7 +4,6 @@ description: "安装 Flatpak 与 Flathub 后，用 Bazaar 浏览安装 Flatpak �
 pubDatetime: 2026-12-28T00:00:00Z
 modDatetime: 2026-12-28T00:00:00Z
 draft: false
-featured: true
 tags:
   - Linux
   - Flatpak

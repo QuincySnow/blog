@@ -14,13 +14,9 @@ const postsByLang = {
 	zh: allPosts.filter((p) => (p.data.lang ?? 'zh') === 'zh'),
 	en: allPosts.filter((p) => p.data.lang === 'en'),
 };
-const featuredByLang = {
-	zh: postsByLang.zh.filter((p) => p.data.featured).slice(0, 2),
-	en: postsByLang.en.filter((p) => p.data.featured).slice(0, 2),
-};
 const recentByLang = {
-	zh: postsByLang.zh.filter((p) => !p.data.featured).slice(0, 8),
-	en: postsByLang.en.filter((p) => !p.data.featured).slice(0, 8),
+	zh: postsByLang.zh.slice(0, 8),
+	en: postsByLang.en.slice(0, 8),
 };
 const tagCounts = new Map<string, number>();
 for (const post of allPosts) {
@@ -99,8 +95,7 @@ const topTags = Array.from(tagCounts.entries())
 			.home-links a:hover {
 				text-decoration: underline;
 			}
-			.home-topics,
-			.home-featured {
+			.home-topics {
 				margin-bottom: 2rem;
 			}
 			.section-head {
@@ -160,74 +155,6 @@ const topTags = Array.from(tagCounts.entries())
 				font-size: 1.25rem;
 				color: rgb(var(--text-heading));
 			}
-			.featured-list {
-				list-style: none;
-				margin: 0;
-				padding: 0;
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 0.9rem;
-			}
-			.featured-list li {
-				margin: 0;
-				padding: 0;
-			}
-			.featured-list a {
-				display: flex;
-				flex-direction: column;
-				height: 100%;
-				padding: 1rem 1.15rem;
-				border: 1px solid rgb(var(--border));
-				border-left: 2px solid var(--accent);
-				border-radius: var(--radius-md);
-				background: rgba(var(--gray), 0.04);
-				text-decoration: none;
-				transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
-			}
-			.featured-list a:hover {
-				border-color: var(--accent);
-				background: rgba(35, 55, 255, 0.05);
-			}
-			.featured-list a:hover .featured-title {
-				color: var(--accent);
-			}
-			[data-theme="dark"] .featured-list a {
-				background: rgba(255, 255, 255, 0.03);
-			}
-			[data-theme="dark"] .featured-list a:hover {
-				background: rgba(139, 155, 255, 0.08);
-			}
-			.featured-meta {
-				margin: 0 0 0.35rem;
-				font-size: 0.8rem;
-				line-height: 1.5;
-				color: rgb(var(--text));
-				opacity: 0.75;
-				font-variant-numeric: tabular-nums;
-			}
-			.featured-title {
-				margin: 0;
-				font-size: 1.1rem;
-				line-height: 1.45;
-				color: rgb(var(--text-heading));
-				transition: color var(--duration-fast) var(--ease-out);
-			}
-			.featured-desc {
-				margin: 0.4rem 0 0;
-				font-size: 0.9rem;
-				line-height: 1.6;
-				color: rgb(var(--text));
-				opacity: 0.82;
-				display: -webkit-box;
-				-webkit-line-clamp: 2;
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-			}
-			@media (max-width: 640px) {
-				.featured-list {
-					grid-template-columns: 1fr;
-				}
-			}
 			.more-link {
 				display: inline-block;
 				margin-top: 1.5rem;
@@ -276,35 +203,6 @@ const topTags = Array.from(tagCounts.entries())
 					))}
 				</ul>
 			</section>
-			{(['zh', 'en'] as const).map((lang) =>
-				featuredByLang[lang].length > 0 && (
-					<section
-						class:list={['home-featured', `post-lang-${lang}`]}
-						aria-labelledby={`home-featured-title-${lang}`}
-					>
-						<h2
-							id={`home-featured-title-${lang}`}
-							class="home-section-title"
-							data-i18n="home.featuredTitle"
-						>
-							{lang === 'zh' ? '精选' : 'Featured'}
-						</h2>
-						<ul class="featured-list animate-stagger-children">
-							{featuredByLang[lang].map((post) => (
-								<li>
-									<a href={withBase(`/posts/${post.id}/`)}>
-										<span class="featured-meta">
-											<FormattedDate date={post.data.pubDate} lang={lang} />
-										</span>
-										<h3 class="featured-title">{post.data.title}</h3>
-										<p class="featured-desc">{post.data.description}</p>
-									</a>
-								</li>
-							))}
-						</ul>
-					</section>
-				)
-			)}
 			<h2 class="home-section-title" data-i18n="home.recentTitle">最近文章</h2>
 			{
 				(['zh', 'en'] as const).map((lang) => (

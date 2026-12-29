@@ -4,7 +4,6 @@ description: "After installing Flatpak and Flathub, use Bazaar to browse and ins
 pubDatetime: 2026-12-28T00:00:00Z
 modDatetime: 2026-12-28T00:00:00Z
 draft: false
-featured: true
 tags:
   - Linux
   - Flatpak

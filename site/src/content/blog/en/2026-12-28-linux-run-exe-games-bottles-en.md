@@ -4,7 +4,6 @@ description: "Steps to run .exe games in Bottles on Linux, plus tiered rankings 
 pubDatetime: 2026-12-28T00:00:00Z
 modDatetime: 2026-12-28T00:00:00Z
 draft: false
-featured: true
 tags:
   - Linux
   - Gaming

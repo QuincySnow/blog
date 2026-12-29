@@ -89,7 +89,7 @@ GitHub 星数/分叉为 2026-12-29 数据。
 
 - [x] 补全 bio 中英文定稿；Hero 保持 2 句以内，避免空泛。
 - [x] Topics：保留 top 8 chips；标签名称/数量是否显示待定（数量目前未显示，避免双语计数混淆）。
-- [x] 增加「Featured / 置顶」机制：frontmatter `featured: true`，首页最多 2 篇，其余走 Recent；同步 schema、i18n、e2e。
+- [x] 曾实现「Featured / 置顶」机制（frontmatter `featured: true`，首页最多 2 篇）；用户反馈无用，已完整撤除（schema、i18n、文章 frontmatter、首页区块/CSS、e2e 均还原）。首页保留 Hero → Topics → Recent 8 篇。
 - [x] 统一文章列表页（`posts/index.astro`）与首页卡片节奏；列表页可复用同一列表样式或至少相同 padding/gap。
 - [x] 列表页序号/日期/标签层级复盘，避免只有标题堆叠。
 - 涉及：`site/src/pages/index.astro`、`site/src/pages/posts/index.astro`、`site/src/content.config.ts`（若做 featured）、`i18n.ts`。
@@ -134,7 +134,7 @@ bun run test:e2e   # Playwright headless，21 用例
 ## 6. 风险与待确认
 
 - **bio 文案**：当前是 AI 初稿，需作者确认语气/领域关键词。
-- **是否做 Featured**：需要新增 frontmatter 字段并同步 schema/i18n/e2e，工作量比 Topics 大。
+- **Featured**：已决定不做（用户反馈无用）；如未来需要置顶，再加 schema/frontmatter。
 - **正文变窄后的长表格**：已有 `.table-scroll`，窄窗需确认滚动条不挤占正文。
 - **OG 图**：只要改站名/标题/视觉、新增文章，需 `bun run og` 并只提交变化的 PNG（该脚本会重绘全部，注意还原无变化文件）。
 - **授权**：只参考 MIT/Apache 模板；Dante 为 GPL-3.0、Spectre 无 license，只能看思路，不复制代码/资源。
@@ -156,5 +156,5 @@ bun run test:e2e   # Playwright headless，21 用例
 - `b5797b8` feat(ui): add featured posts and unify list layouts
 - `2327c55` feat(ui): add terminal prompt identity and tabular dates
 - `c2d3bc7` fix(a11y): improve search mark, code comment and copy focus contrast
-- 最终验证：`bun run build` 314 pages、`bun run test` 22/22、`bun run test:e2e` 25/25；首页/文章/列表/标签/关于在浅色/深色与桌面/窄窗下通过 Playwright 检查。
-- 保留项：`.woff` 字体、TOC 纯 JS 生成（无 JS 时侧栏为空）；`Featured` 由文章 frontmatter `featured: true` 控制，新增文章需手动标记。
+- 最终验证：`bun run build` 314 pages、`bun run test` 22/22、`bun run test:e2e` 23/23（移除 Featured 的两个 e2e 测试后）；首页/文章/列表/标签/关于在浅色/深色与桌面/窄窗下通过 Playwright 检查。
+- 保留项：`.woff` 字体、TOC 纯 JS 生成（无 JS 时侧栏为空）；Featured 已撤除，首页不再显示精选区块。
