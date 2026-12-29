@@ -9,6 +9,7 @@ test('文章详情页可访问且含标题', async ({ page }) => {
 	const heading = page.locator('main h1').first();
 	await expect(heading).toBeVisible();
 	await expect(heading).toContainText(/zsh/i);
+	await expect(page.locator('main .date')).toContainText('创建于');
 });
 
 test('文章页有目录或正文', async ({ page }) => {

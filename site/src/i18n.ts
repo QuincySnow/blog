@@ -72,6 +72,7 @@ export const i18n = {
 			focusFlowTech: 'SvelteKit, DaisyUI, Tailwind',
 		},
 		post: {
+			created: 'Created on',
 			lastUpdated: 'Last updated on',
 			tocTitle: 'Table of contents',
 			zoomImage: 'Zoom image',
@@ -160,6 +161,7 @@ export const i18n = {
 			focusFlowTech: 'SvelteKit, DaisyUI, Tailwind',
 		},
 		post: {
+			created: '创建于',
 			lastUpdated: '更新于',
 			tocTitle: '文章目录',
 			zoomImage: '放大图片',

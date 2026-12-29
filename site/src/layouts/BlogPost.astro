@@ -605,7 +605,9 @@ import { tagSlug } from '../utils/tagSlug';
 							<div class="title animate-fade-in-delay">
 								{showDate && pubDate && (
 									<div class="date">
-										<FormattedDate date={pubDate} lang={postLang ?? 'zh'} />
+										<span class="created-on">
+											<span data-i18n="post.created">创建于</span> <FormattedDate date={pubDate} lang={postLang ?? 'zh'} />
+										</span>
 										{
 											updatedDate && (
 												<div class="last-updated-on">
