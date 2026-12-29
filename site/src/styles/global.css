@@ -79,6 +79,9 @@ html {
 	touch-action: manipulation;
 	-webkit-tap-highlight-color: rgba(35, 55, 255, 0.18);
 }
+time {
+	font-variant-numeric: tabular-nums;
+}
 body {
 	display: flex;
 	flex-direction: column;

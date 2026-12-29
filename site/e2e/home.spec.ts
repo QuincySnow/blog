@@ -58,6 +58,22 @@ test('首页精选标题随语言切换', async ({ page }) => {
 	await expect(page.locator('.home-featured:visible .home-section-title')).toHaveText('Featured');
 });
 
+test('首页 hero 终端标记与列表日期等宽数字', async ({ page }) => {
+	await page.goto('/blog/');
+	const h1 = page.locator('.home-intro h1');
+	await expect(h1).toHaveText('QuincySnow');
+	const prompt = await h1.evaluate((el) => getComputedStyle(el, '::before').content);
+	expect(prompt).toContain('$');
+	for (const path of ['/blog/', '/blog/posts', '/blog/tags/Linux']) {
+		await page.goto(path);
+		const tabular = await page
+			.locator('time')
+			.first()
+			.evaluate((el) => getComputedStyle(el).fontVariantNumeric);
+		expect(tabular, path).toContain('tabular-nums');
+	}
+});
+
 test('首页与列表页窄窗无横向溢出', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 812 });
 	for (const path of ['/blog/', '/blog/posts', '/blog/tags/Linux']) {
