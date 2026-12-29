@@ -47,3 +47,13 @@ test('2K 大屏按比例放大正文与首页，并同步 TOC 高亮', async ({ 
 	await tocLinks.nth(1).click();
 	await expect(tocLinks.nth(1)).toHaveClass(/active/);
 });
+
+test('1100px 以下隐藏 TOC 且正文不被侧栏挤压', async ({ page }) => {
+	await page.setViewportSize({ width: 1024, height: 900 });
+	await page.goto('/blog/posts/zh/2026-12-28-flatpak-bazaar-flatseal-guide/');
+	await expect(page.locator('.toc-sidebar')).toBeHidden();
+	const proseWidth = await page
+		.locator('.prose')
+		.evaluate((el) => el.getBoundingClientRect().width);
+	expect(proseWidth).toBeGreaterThan(720);
+});
