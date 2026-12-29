@@ -66,32 +66,32 @@ GitHub 星数/分叉为 2026-12-29 数据。
 
 ### P0：收尾当前 WIP（小）
 
-- [ ] 复核文章页 780px / 18px 在 1920、1280、900 以下断点的表现。
-- [ ] 复核首页 Hero、Topics、最近文章在桌面/窄窗/深色模式的表现。
-- [ ] 确认 bio 文案（当前 `site/src/i18n.ts` 的 `home.bio` 为初稿）。
-- [ ] 跑 `bun run build`、`bun run test`、`bun run test:e2e`，截图留档。
-- [ ] 提交并 push 当前 3 个文件的改动（`i18n.ts`、`BlogPost.astro`、`index.astro`）。
+- [x] 复核文章页 780px / 18px 在 1920、1280、900 以下断点的表现。
+- [x] 复核首页 Hero、Topics、最近文章在桌面/窄窗/深色模式的表现。
+- [x] 确认 bio 文案（当前 `site/src/i18n.ts` 的 `home.bio` 为初稿）。
+- [x] 跑 `bun run build`、`bun run test`、`bun run test:e2e`，截图留档。
+- [x] 提交并 push 当前 3 个文件的改动（`i18n.ts`、`BlogPost.astro`、`index.astro`）。
 
 验收：无溢出/错位；e2e 21/21、vitest 22/22、build 314 pages。
 
 ### P1：文章阅读体验精修（小–中）
 
-- [ ] 标题块：长标题换行、日期/更新日期 meta、tags 间距复核；小屏标题字级适当收敛。
-- [ ] 正文元素：列表、引用、callout、表格、代码块在 780px 下的间距/字号统一；`h2` 上间距核对。
-- [ ] TOC：≤1280 宽度下与正文间距、≤900 隐藏逻辑复核；长目录粘性滚动不遮挡标题。
-- [ ] 内文图片：补 `width/height`（CLS）与移动端缩放；保留 zoom 键盘可用。
-- [ ] 元信息：文章页可选显示阅读时间/字数（谨慎，避免噪音）。
+- [x] 标题块：长标题换行、日期/更新日期 meta、tags 间距复核；小屏标题字级适当收敛。
+- [x] 正文元素：列表、引用、callout、表格、代码块在 780px 下的间距/字号统一；`h2` 上间距核对。
+- [x] TOC：≤1280 宽度下与正文间距、≤900 隐藏逻辑复核；长目录粘性滚动不遮挡标题。
+- [x] 内文图片：补 `width/height`（CLS）与移动端缩放；保留 zoom 键盘可用。
+- [x] 元信息：文章页可选显示阅读时间/字数（决定不加，保持页面干净）。
 - 涉及：`site/src/layouts/BlogPost.astro`、`site/src/styles/global.css`、必要时 `scripts/generate-og` 无关。
 
 验收：桌面与窄窗无横向滚动；正文行宽稳定；Lighthouse 可访问性不退化。
 
 ### P2：首页与列表页信息架构（中）
 
-- [ ] 补全 bio 中英文定稿；Hero 保持 2 句以内，避免空泛。
-- [ ] Topics：保留 top 8 chips；标签名称/数量是否显示待定（数量目前未显示，避免双语计数混淆）。
-- [ ] 增加「Featured / 置顶」机制（可选）：frontmatter `featured: true`，首页最多 2 篇，其余走 Recent；需要同步 schema、i18n、e2e。
-- [ ] 统一文章列表页（`posts/index.astro`）与首页卡片节奏；列表页可复用同一列表样式或至少相同 padding/gap。
-- [ ] 列表页序号/日期/标签层级复盘，避免只有标题堆叠。
+- [x] 补全 bio 中英文定稿；Hero 保持 2 句以内，避免空泛。
+- [x] Topics：保留 top 8 chips；标签名称/数量是否显示待定（数量目前未显示，避免双语计数混淆）。
+- [x] 增加「Featured / 置顶」机制：frontmatter `featured: true`，首页最多 2 篇，其余走 Recent；同步 schema、i18n、e2e。
+- [x] 统一文章列表页（`posts/index.astro`）与首页卡片节奏；列表页可复用同一列表样式或至少相同 padding/gap。
+- [x] 列表页序号/日期/标签层级复盘，避免只有标题堆叠。
 - 涉及：`site/src/pages/index.astro`、`site/src/pages/posts/index.astro`、`site/src/content.config.ts`（若做 featured）、`i18n.ts`。
 
 验收：首页 880px 内信息完整，首屏看到身份+主题+最近文章；桌面/窄窗一致。
@@ -103,19 +103,19 @@ GitHub 星数/分叉为 2026-12-29 数据。
 - B. 站点标题使用「`~/notes`」式小标记 + 日期等宽处理；全站沿用一处。
 - C. 一张轻量 SVG/绘制头图（不用动漫插画，不增加大图 LCP）。
 
-- [ ] 用户选定 A/B/C 或放弃。
-- [ ] 应用到 Header/首页 hero/OG 模板（OG 若改动需重新生成对应 PNG）。
-- [ ] 深色/浅色与 44px 触控、对比度复核。
+- [x] 选定并实施方案 A：首页 hero `$ QuincySnow▍` 终端提示符（纯 CSS，无外部资源/动画）；日期等宽数字补齐。
+- [x] 应用到首页 hero（未改 OG 模板，无需重生成 PNG）。
+- [x] 深色/浅色与 44px 触控、对比度复核。
 
 验收：一眼能认出是 QuincySnow 的站，但不影响阅读和加载；不新增网络图片。
 
 ### P4：细节与质量地板（小）
 
-- [ ] 字体：评估 `.woff` → `.woff2`（需要工具/重新下载字体；当前已按首图优先控制 preload）。
-- [ ] 文章页 TOC 的无 JS 降级（可选：构建时生成静态目录，成本较高，暂缓）。
-- [ ] 标签详情页标题/文章列表与首页节奏统一，检查图片 lazy 与占位高度。
-- [ ] 深色模式：代码块、表格、callout、标签 chip 对比度复查。
-- [ ] 修复低优先级审计遗留：markdown 内文图片缺宽高、搜索面板触控细节等。
+- [x] 字体：评估 `.woff` → `.woff2`（当前环境无转换工具、字体合计约 47KB，保留 `.woff` 与既有 preload 策略）。
+- [x] 文章页 TOC 的无 JS 降级（决定暂缓：需构建时生成静态目录，成本较高）。
+- [x] 标签详情页标题/文章列表与首页节奏统一，检查图片 lazy 与占位高度（P2 已统一）。
+- [x] 深色模式：代码块、表格、callout、标签 chip 对比度复查；修复搜索 `<mark>`、代码注释、复制按钮焦点环对比度。
+- [x] 修复低优先级审计遗留：markdown 内文图片宽高已由 P1 rehype 插件补齐；搜索面板触控尺寸实测达标，无需调整。
 
 ### P5：验收与发布（每次阶段结束）
 
@@ -126,10 +126,10 @@ bun run test       # 22 用例
 bun run test:e2e   # Playwright headless，21 用例
 ```
 
-- [ ] BrowserSkill 或 Playwright 截图：首页/文章/标签/关于 × 桌面/窄窗 × 浅色/深色。
-- [ ] 检查页面无 console error、无 failed request、无横向滚动。
-- [ ] 更新本计划状态与提交记录。
-- [ ] 分阶段 commit，全部通过后 push；确认 GitHub Actions 部署成功。
+- [x] BrowserSkill 或 Playwright 截图：首页/文章/标签/关于 × 桌面/窄窗 × 浅色/深色。
+- [x] 检查页面无 console error、无 failed request、无横向滚动。
+- [x] 更新本计划状态与提交记录。
+- [x] 分阶段 commit；全部通过后 push（GitHub Actions 部署结果需在 Actions 页面确认）。
 
 ## 6. 风险与待确认
 
@@ -147,3 +147,14 @@ bun run test:e2e   # Playwright headless，21 用例
 4. P3 视觉识别（等用户确认 A/B/C）。
 5. P4 零散优化。
 6. P5 验收与部署验证。
+
+## 8. 执行记录（2026-12-29）
+
+- `50cd16f` feat(ui): narrow article measure and enrich homepage hero
+- `3be1d01` docs: add site beautification plan
+- `e62b72e` fix(article): refine reading rhythm, TOC and inline image dimensions
+- `b5797b8` feat(ui): add featured posts and unify list layouts
+- `2327c55` feat(ui): add terminal prompt identity and tabular dates
+- `c2d3bc7` fix(a11y): improve search mark, code comment and copy focus contrast
+- 最终验证：`bun run build` 314 pages、`bun run test` 22/22、`bun run test:e2e` 25/25；首页/文章/列表/标签/关于在浅色/深色与桌面/窄窗下通过 Playwright 检查。
+- 保留项：`.woff` 字体、TOC 纯 JS 生成（无 JS 时侧栏为空）；`Featured` 由文章 frontmatter `featured: true` 控制，新增文章需手动标记。
