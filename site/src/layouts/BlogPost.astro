@@ -61,14 +61,14 @@ import { tagSlug } from '../utils/tagSlug';
 				gap: 2.25rem;
 				align-items: flex-start;
 				width: 100%;
-				max-width: 1200px;
+				max-width: 1100px;
 				margin: 0 auto;
 				padding: 0 2rem 1.5rem;
 				box-sizing: border-box;
 			}
 			.post-content {
-				flex: 0 1 780px;
-				max-width: 780px;
+				flex: 0 1 680px;
+				max-width: 680px;
 				min-width: 0;
 			}
 			.prose {
@@ -77,20 +77,20 @@ import { tagSlug } from '../utils/tagSlug';
 				margin: 0;
 				padding: 1.25rem 0 1.5rem;
 				color: rgb(var(--text));
-				line-height: 1.85;
-				font-size: 1.125rem;
-				letter-spacing: 0.005em;
+				line-height: 1.9;
+				font-size: 1.0625rem;
+				letter-spacing: 0.01em;
 			}
 			.prose-content p {
-				margin-bottom: 1.5em;
-				line-height: 1.85;
+				margin-bottom: 1.65em;
+				line-height: 1.9;
 			}
 			.prose-content p:last-child {
 				margin-bottom: 0;
 			}
 			.prose-content h2 {
-				margin-top: 2.25em;
-				margin-bottom: 0.6em;
+				margin-top: 2.5em;
+				margin-bottom: 0.65em;
 				padding-bottom: 0.35em;
 				font-size: 1.6rem;
 				font-weight: 700;
@@ -108,7 +108,7 @@ import { tagSlug } from '../utils/tagSlug';
 				scroll-margin-top: 2rem;
 			}
 			.prose-content h3 {
-				margin-top: 1.75em;
+				margin-top: 2em;
 				margin-bottom: 0.5em;
 				font-size: 1.35rem;
 				font-weight: 600;
@@ -116,7 +116,7 @@ import { tagSlug } from '../utils/tagSlug';
 				line-height: 1.35;
 			}
 			.prose-content h4 {
-				margin-top: 1.5em;
+				margin-top: 1.75em;
 				margin-bottom: 0.4em;
 				font-size: 1.15rem;
 				font-weight: 600;
@@ -151,12 +151,12 @@ import { tagSlug } from '../utils/tagSlug';
 			}
 			.prose-content ul,
 			.prose-content ol {
-				margin: 1.5em 0;
+				margin: 1.65em 0;
 				padding-left: 1.5em;
 			}
 			.prose-content li {
-				margin-bottom: 0.45em;
-				line-height: 1.8;
+				margin-bottom: 0.5em;
+				line-height: 1.85;
 			}
 			.prose-content li:last-child {
 				margin-bottom: 0;
@@ -181,7 +181,7 @@ import { tagSlug } from '../utils/tagSlug';
 				list-style-type: decimal;
 			}
 			.prose-content blockquote {
-				margin: 1.5em 0;
+				margin: 1.75em 0;
 				padding: 0.9em 1.25em;
 				border-left: 4px solid var(--accent);
 				background: rgba(var(--gray-light), 0.5);
@@ -189,7 +189,7 @@ import { tagSlug } from '../utils/tagSlug';
 				font-size: 1.05em;
 				font-style: italic;
 				color: rgb(var(--text-heading));
-				line-height: 1.75;
+				line-height: 1.8;
 			}
 			.prose-content blockquote p {
 				margin-bottom: 0.75em;
@@ -202,7 +202,7 @@ import { tagSlug } from '../utils/tagSlug';
 				background: rgba(255, 255, 255, 0.05);
 			}
 			.prose-content hr {
-				margin: 2em 0;
+				margin: 2.5em 0;
 				border: none;
 				border-top: 1px solid rgb(var(--border));
 			}
@@ -220,13 +220,13 @@ import { tagSlug } from '../utils/tagSlug';
 				display: block;
 				max-width: 100%;
 				height: auto;
-				margin: 1.25em auto;
+				margin: 1.75em auto;
 				border-radius: 10px;
 				box-shadow: 0 2px 12px rgba(var(--text-heading), 0.08);
 				cursor: zoom-in;
 			}
 			.prose-content p:has(> img:only-child) {
-				margin: 1.5em 0;
+				margin: 1.75em 0;
 			}
 			.prose-content p > img:only-child {
 				margin: 0 auto;
@@ -245,7 +245,7 @@ import { tagSlug } from '../utils/tagSlug';
 			.callout {
 				border-radius: 0 8px 8px 0;
 				background: rgba(var(--gray-light), 0.35);
-				margin: 1.5em 0;
+				margin: 1.75em 0;
 				padding: 0.85em 1.15em;
 				font-size: 1em;
 			}
@@ -276,7 +276,7 @@ import { tagSlug } from '../utils/tagSlug';
 			.prose-content .table-scroll {
 				max-width: 100%;
 				overflow-x: auto;
-				margin: 1.5em 0;
+				margin: 1.75em 0;
 				overscroll-behavior-x: contain;
 			}
 			.prose-content table {
@@ -322,13 +322,13 @@ import { tagSlug } from '../utils/tagSlug';
 			}
 			@media (max-width: 1280px) {
 				.post-body {
-					max-width: 1200px;
+					max-width: 1100px;
 					margin: 0 auto;
 					padding: 0 1.5rem 1.5rem;
 				}
 				.post-content {
 					flex: 1 1 0;
-					max-width: 780px;
+					max-width: 680px;
 				}
 				.toc-sidebar {
 					width: min(280px, 24%);
@@ -576,6 +576,8 @@ import { tagSlug } from '../utils/tagSlug';
 				}
 				.prose {
 					padding-top: 1rem;
+					font-size: 1rem;
+					line-height: 1.85;
 				}
 			}
 		</style>
